@@ -1,0 +1,717 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pacto Sombrio</title>
+<meta name="claude:search" content="Jogo de cartas de duelo para celular, em português, com 100 cartas: criaturas, magias, armadilhas e magias de campo. Campanha com oito inimigos, montagem de baralho e loja de pacotes com ouro do jogo. Arena em 3D e visual de fantasia sombria.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+/* layout: coluna estreita; pedra, metal e couro gerados em canvas. Tema escuro único. */
+:root{--noite:#07050c;--papel:#ece6f4;--suave:#aa9fc0;--ouro:#d4af5a;--sangue:#e11d48;--orvalho:#58e6ff;color-scheme:dark;--titulo:"Cinzel",Georgia,serif;--texto:"Rajdhani",system-ui,sans-serif;--pedra:none;--metal:none;--couro:none;--poeira:none;--papiro:none}
+html,body{height:100%}
+body{background:var(--noite) var(--pedra);color:var(--papel);font:600 15px/1.35 var(--texto);overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(90% 60% at 50% 0%,#4c1d7a66,transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 55%,#000c)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#app{position:relative;z-index:1;max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:6px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--titulo);margin:0;text-wrap:balance;line-height:1;font-weight:900;background:linear-gradient(#fff 20%,#e8c877 55%,#8a5a20);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 14px #a855f7aa)}
+h1{font-size:46px;text-align:center}h2{font-size:27px}
+p{margin:0}
+button{font:700 16px var(--texto);letter-spacing:.05em;color:#fff;cursor:pointer;padding:11px 16px;border:1px solid var(--ouro);border-radius:4px;background:linear-gradient(#e11d48cc,#4a0d2ecc),var(--couro);box-shadow:inset 0 1px 0 #fff4,inset 0 0 0 3px #0007,0 3px 8px #000a}
+button.sec{background:linear-gradient(#3a2a5ccc,#120b22ee),var(--metal);border-color:#8a744a}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orvalho);outline-offset:2px}
+.tela{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.caixa{background:linear-gradient(#1c1230e6,#0d0818f2),var(--couro);border:1px solid #8a744a;border-radius:6px;padding:14px 16px;box-shadow:inset 0 0 0 3px #0006,0 6px 18px #000a}
+.caixa ul{margin:0;padding-left:18px}
+.menu{display:flex;flex-direction:column;gap:9px}
+.estat{display:flex;justify-content:center;gap:18px;color:var(--suave)}
+.ouro{color:#ffd86b;font-weight:700;font-variant-numeric:tabular-nums}
+.invocador{width:100%;max-width:310px;align-self:center;filter:drop-shadow(0 0 14px #a855f788)}
+.retrato{width:100%;max-width:250px;align-self:center;border-radius:8px;border:3px solid var(--ouro);box-shadow:0 0 30px #a855f788}
+.opcao{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.filtros{display:flex;flex-wrap:wrap;gap:6px}.filtros button{padding:6px 10px;font-size:14px}
+.pacote{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--ouro);border-radius:8px;background:linear-gradient(120deg,#2a2036dd,#0d0818ee),var(--metal)}
+.pacote>div:nth-child(2){flex:1;min-width:0}
+.selo{width:46px;height:64px;border-radius:5px;border:2px solid var(--ouro);background:conic-gradient(from 20deg,#6d28d9,#111,#a855f7,#111,#6d28d9);box-shadow:0 0 12px #a855f7}
+.p2 .selo{background:conic-gradient(from 20deg,#be123c,#111,#ff3d67,#111,#be123c);box-shadow:0 0 14px #e11d48}
+.p3 .selo{background:conic-gradient(from 20deg,#d4af5a,#3b2a08,#fff0b0,#3b2a08,#d4af5a);box-shadow:0 0 18px #ffd86b}
+
+/* carta: medidas em cqw para o mesmo desenho servir em qualquer tamanho */
+.carta{position:relative;container-type:inline-size;aspect-ratio:5/7.6;min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.carta .in{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.5cqw;padding:4cqw;border-radius:6cqw;background:linear-gradient(150deg,color-mix(in srgb,var(--el) 42%,transparent),#0a0611ee 60%),var(--metal);border:1.6cqw solid #6d6478;box-shadow:inset 0 0 0 .9cqw #000b,0 3px 8px #000b;overflow:hidden}
+.carta.r2 .in{border-color:#b9c4d8}.carta.r3 .in{border-color:#b277ff}.carta.r4 .in{border-color:#e8c15a;box-shadow:inset 0 0 0 .9cqw #000b,0 0 14px #e8c15a88}
+.carta.t-armadilha .in{background:linear-gradient(150deg,#a1174f99,#12040ced 60%),var(--couro)}
+.carta.t-campo .in{background:linear-gradient(150deg,#0f766e99,#041211ed 60%),var(--couro)}
+.carta.t-magia .in{background:linear-gradient(150deg,#1d4ed899,#050a18ed 60%),var(--couro)}
+.nome{height:13cqw;display:flex;align-items:center;justify-content:center;padding-left:13cqw;font:900 7cqw/1 var(--titulo);text-align:center;background:linear-gradient(#0009,#0005),var(--metal);border:.6cqw solid #ffffff2a;border-radius:2cqw;overflow:hidden}
+.art{aspect-ratio:10/8;flex:none;border:1cqw solid #000;outline:.5cqw solid #ffffff33;border-radius:2cqw;overflow:hidden;background:#000}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.linha{font:700 6cqw/1 var(--texto);color:var(--el);text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.txt{flex:1;min-height:0;overflow:hidden;background:#dccda8 var(--papiro);box-shadow:inset 0 0 2cqw #6b4a1e;color:#1b1208;border-radius:2cqw;padding:1.5cqw 2.5cqw;font:600 7.1cqw/1.08 var(--texto);text-align:center;display:flex;flex-direction:column;justify-content:center}
+.txt b{font-weight:700;color:#5b0f2a}
+.txt{display:block}
+.st{display:flex;align-items:center;font:700 10cqw/1 var(--texto);min-height:10cqw}.st i{flex:1}
+.atk{color:#ff8b8b;text-shadow:0 1px 2px #000}.hp{color:#79f2c8;text-shadow:0 1px 2px #000}
+.custo{position:absolute;top:0;left:0;width:19cqw;height:19cqw;border-radius:50%;display:grid;place-items:center;font:700 12cqw var(--texto);background:radial-gradient(circle at 35% 30%,#bfe6ff,#1d4ed8 55%,#0a1650);border:1cqw solid var(--ouro);box-shadow:0 1px 5px #000}
+.qtd{position:absolute;right:0;top:13cqw;border:1px solid var(--ouro);font:700 9cqw var(--texto);background:#000d;border-radius:3cqw;padding:0 3cqw}
+.holo-brilho{position:absolute;inset:1.5cqw;border-radius:5cqw;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#7df9ff55 45%,#ff7ad955 52%,#ffe27a44 58%,transparent 68%);background-size:300% 100%;mix-blend-mode:screen}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+.grade .falta{filter:grayscale(1) brightness(.4)}
+.grade .nodeck .in{outline:2px solid var(--orvalho);box-shadow:0 0 12px var(--orvalho)}
+.veu{position:fixed;inset:0;z-index:30;background:#04020aeb;display:flex;padding:16px;overflow:auto}
+.veu>div{margin:auto;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.veu .grande{width:min(100%,42vh);align-self:center}
+.acoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dica{font-size:14px;color:var(--suave);text-align:center}
+
+/* duelo */
+.barra{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:6px;border:1px solid #8a744a;background:linear-gradient(#241736d9,#0c0715ee),var(--metal);box-shadow:inset 0 0 0 2px #0008}
+.barra img{width:38px;height:38px;object-fit:cover;border-radius:4px;border:1px solid var(--ouro)}
+.barra b{flex:1;min-width:0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra small{font-size:11px;line-height:1.1;white-space:pre;color:var(--suave);text-align:right}
+.barra.alvo{border-color:var(--sangue);box-shadow:0 0 18px var(--sangue),inset 0 0 14px var(--sangue);cursor:pointer}
+.vida{font:900 27px var(--titulo);color:#ff5d73;min-width:38px;text-align:right;text-shadow:0 0 10px #e11d48}
+.manas{display:flex;gap:3px;margin-top:3px}.manas i{width:9px;height:11px;transform:rotate(45deg) scale(.8);background:#2a2040}.manas i.gasta{background:#3b4f86}.manas i.on{background:#6cc8ff;box-shadow:0 0 8px #3b9dff}
+.armas{display:flex;gap:4px}.armas i{width:18px;height:26px;border-radius:3px;border:1px solid var(--ouro);background:radial-gradient(circle,#ff5d8f 0 3px,transparent 4px),#3a0a22 var(--couro);box-shadow:0 0 8px #e11d4888}
+.terreno{font-size:12px;line-height:1.2;text-align:center;color:var(--suave);min-height:29px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;cursor:pointer}
+.terreno b{color:#ffd86b}
+.arena{position:relative;flex:1;min-height:292px;perspective:760px;perspective-origin:50% 18%;display:flex;align-items:center}
+.clima{position:absolute;inset:0;pointer-events:none;opacity:.7;background:var(--poeira)}
+.mesa{position:relative;width:100%;transform-style:preserve-3d;transform:rotateX(40deg);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;gap:11px;border:6px solid #4a4056;
+ background:radial-gradient(circle at 50% 50%,var(--brilho,#7c1fa866),transparent 62%),linear-gradient(var(--chao1,#2a0a1c99),#0f0820aa 50%,var(--chao2,#160a3599)),var(--pedra);
+ box-shadow:0 0 0 2px var(--ouro),0 0 46px var(--brilho,#a855f766),inset 0 0 40px #000}
+.mesa::before{content:"";position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px;border-radius:50%;border:3px double #d8b4fe88;outline:2px dashed var(--brilho,#e11d4877);outline-offset:9px;pointer-events:none}
+.divisa{height:12px;background:linear-gradient(90deg,transparent,var(--ouro),transparent);border-radius:50%;opacity:.6}
+.fila{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;transform-style:preserve-3d}
+.vaga{position:relative;height:104px;min-width:0;border-radius:6px;border:2px solid #ffffff1f;background:#0006;box-shadow:inset 0 0 18px #000;transform-style:preserve-3d;cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.vaga.cheia{border-color:var(--el);box-shadow:0 0 14px var(--el)}
+.base{position:absolute;inset:3px;border-radius:4px;background-size:cover;background-position:center;opacity:.6}
+.holo{position:absolute;left:-4px;right:-4px;bottom:34%;height:112px;transform-origin:50% 100%;transform:translateZ(8px) rotateX(-40deg);display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.corpo{width:100%;height:82px}.corpo img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;pointer-events:none;filter:drop-shadow(0 0 3px var(--el)) drop-shadow(0 0 9px var(--el))}
+.placa{display:flex;gap:9px;padding:0 9px;border-radius:4px;border:1px solid var(--ouro);background:#0a0611ee;font:700 16px/1.25 var(--texto);white-space:nowrap}
+.marcas{font:700 9px/1.2 var(--texto);color:#fff;background:#000b;border-radius:3px;padding:0 4px;white-space:nowrap;max-width:110%;overflow:hidden}.marcas:empty{display:none}
+.vaga.prov{border-width:4px;border-style:double;border-color:#ffd86b}
+.vaga.escudado .corpo{background:radial-gradient(closest-side,transparent 60%,#bfe9ff66,transparent)}
+.vaga.gelado .corpo img{filter:grayscale(1) sepia(1) hue-rotate(160deg) saturate(3) brightness(1.3)}
+.vaga.pronta{box-shadow:0 0 22px 5px var(--orvalho);border-color:var(--orvalho)}
+.vaga.sel{box-shadow:0 0 28px 9px #ffd86b;border-color:#ffd86b}
+.vaga.alvo{box-shadow:0 0 28px 9px var(--sangue);border-color:var(--sangue)}
+.meio{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center}
+.meio .msg{color:var(--suave);min-height:20px;font-size:14px}.meio button{padding:7px 16px}
+.mao{display:flex;gap:6px;overflow-x:auto;padding:6px 3px 4px;flex:none;min-height:184px}
+.mao .carta{flex:0 0 114px;height:173px}
+.mao .carta.cara{filter:brightness(.55) saturate(.6)}
+/* cenário muda com a magia de campo */
+body[data-campo="lua-de-sangue"]{--brilho:#ff2d4a99;--chao1:#5a0712aa;--chao2:#3a0510aa}
+body[data-campo="floresta-sussurrante"]{--brilho:#4ade8088;--chao1:#0c3a1caa;--chao2:#082a14aa}
+body[data-campo="vulcao-cinzento"]{--brilho:#ff6a1f99;--chao1:#4a1d06aa;--chao2:#2a0c04cc}
+body[data-campo="santuario-lunar"]{--brilho:#bcd8ff99;--chao1:#1c3050aa;--chao2:#142440aa}
+body[data-campo="cripta-esquecida"]{--brilho:#7fe0c077;--chao1:#10241faa;--chao2:#0a1412cc}
+body[data-campo="tempestade-arcana"]{--brilho:#3fc8ff99;--chao1:#08324aaa;--chao2:#0c1a44aa}
+body[data-campo="abismo-sombrio"]{--brilho:#8b3dff99;--chao1:#1a0538cc;--chao2:#000000cc}
+body[data-campo="forja-infernal"]{--brilho:#ffa31f99;--chao1:#5a2a06aa;--chao2:#2a0e02cc}
+body[data-campo]:not([data-campo=""]) .clima{opacity:1;background:radial-gradient(circle,var(--brilho) 0 2px,transparent 3px) 0 0/47px 61px,radial-gradient(circle,#fff8 0 1px,transparent 2px) 19px 23px/71px 53px}
+
+.fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;perspective:900px}
+.fx>*{position:absolute}.fx .voa img{width:100%;height:100%;object-fit:contain}
+.num{font:900 36px var(--titulo);text-shadow:0 2px 0 #000,0 0 12px #000;white-space:nowrap}
+.faixa{left:0;right:0;top:40%;text-align:center;font:900 34px var(--titulo);padding:10px;background:linear-gradient(90deg,transparent,#07040fee 20% 80%,transparent);text-shadow:0 0 16px currentColor}
+@media (prefers-reduced-motion:no-preference){
+ .circulo{transform-origin:100px 90px;animation:roda 30s linear infinite}.mesa::before{animation:roda 26s linear infinite}@keyframes roda{to{transform:rotate(360deg)}}
+ .corpo img{animation:flutua 2.6s ease-in-out infinite}@keyframes flutua{50%{transform:translateY(-6px)}}
+ .holo-brilho{animation:brilha 4s linear infinite}@keyframes brilha{from{background-position:100% 0}to{background-position:-50% 0}}
+ body[data-campo]:not([data-campo=""]) .clima{animation:sobe 9s linear infinite}@keyframes sobe{to{background-position:0 -366px,19px -295px}}
+ .vira{animation:vira .6s both}@keyframes vira{from{transform:rotateY(90deg) scale(.6);opacity:0}}
+}
+</style>
+<main id="app"></main><div class="fx" id="fx"></div>
+<script>
+/* ---------- as 100 cartas ---------- */
+const ELEM={S:{n:"Sombra",c:"#9b6bff"},F:{n:"Fogo",c:"#ff6a2b"},N:{n:"Natureza",c:"#5fd36a"},A:{n:"Arcano",c:"#3fc8ff"},M:{n:"Morte",c:"#9fd8c4"}};
+const RAR=["","Comum","Rara","Épica","Lendária"];
+// nome|custo|ataque|vida|raridade|corpo|elemento|habilidades
+const CRIATURAS=`
+Diabrete|1|1|2|1|imp|F|out:direto:1
+Lobo Umbral|1|2|1|1|lobo|S|impeto
+Goblin Saqueador|1|2|2|1|goblin|N|out:compra:1
+Rato de Cripta|1|1|1|1|lobo|M|veneno
+Fagulha Viva|1|2|1|1|elemental|F|out:golpe:1
+Broto Guardião|1|0|4|1|ent|N|provocar
+Olho Errante|1|1|2|1|espectro|A|in:compra:1
+Morcego de Ébano|1|1|2|1|corvo|S|voar roubo
+Larva do Abismo|1|1|3|1|serpente|M|out:direto:2
+Aprendiz Rúnico|1|1|2|1|mago|A|in:mana:1
+Golem de Musgo|2|2|4|1|golem|N|provocar
+Corvo Arauto|2|1|3|1|corvo|S|voar in:compra:1
+Harpia Rubra|2|3|2|1|harpia|F|voar
+Aranha Tecelã|2|2|3|1|aranha|N|veneno
+Esqueleto Escudeiro|2|2|3|1|esqueleto|M|escudo
+Cultista Velado|2|2|2|1|mago|S|in:direto:2
+Salamandra|2|3|2|1|serpente|F|in:golpe:1
+Ninfa do Lago|2|1|4|1|sacerdotisa|N|in:cura:3
+Sentinela Arcana|2|1|5|1|cavaleiro|A|provocar
+Gárgula Vigia|2|2|3|1|demonio|A|voar
+Cão Infernal|2|3|2|1|lobo|F|furia
+Ladrão de Almas|2|2|3|2|espectro|M|roubo
+Escorpião Negro|2|2|2|2|escorpiao|S|veneno escudo
+Esqueleto Espadachim|3|4|3|1|esqueleto|M|furia
+Sacerdotisa Lunar|3|2|4|1|sacerdotisa|A|in:cura:4
+Ogro Pantanoso|3|3|5|1|ogro|N|provocar
+Assassina Noturna|3|4|2|2|mago|S|impeto veneno
+Fênix Jovem|3|3|2|3|fenix|F|voar out:area:1
+Ent Ancião|3|2|6|2|ent|N|provocar regen
+Kraken Filhote|3|3|4|2|kraken|A|in:congelar:1
+Cavaleiro Caído|3|3|4|2|cavaleiro|S|escudo
+Bruxa do Brejo|3|2|3|2|mago|N|in:area:1
+Demônio Menor|3|4|3|2|demonio|F|atropelar
+Víbora Espectral|3|3|3|1|serpente|M|duplo
+Elemental de Gelo|3|2|5|2|elemental|A|in:congelar:1
+Matriarca Aracnídea|3|3|3|2|aranha|S|out:fichas:2
+Lobisomem|3|4|3|2|ogro|S|impeto
+Aparição|3|3|3|1|espectro|M|voar
+Grifo de Ferro|4|4|5|2|grifo|A|voar
+Ogro de Pedra|4|3|7|1|ogro|N|provocar
+Necromante|4|3|4|3|mago|M|in:reviver:1
+Súcubo Carmesim|4|4|4|3|demonio|S|voar roubo
+Guardião Rúnico|4|3|6|2|golem|A|escudo provocar
+Serpente de Magma|4|5|4|2|serpente|F|in:golpe:2
+Rainha Harpia|4|4|4|3|harpia|F|voar in:reforco:1
+Campeão Esquelético|4|5|4|2|esqueleto|M|atropelar
+Druida Antiga|4|3|5|3|sacerdotisa|N|in:fichas:2
+Quimera|4|5|5|2|grifo|F|furia
+Devorador de Sonhos|4|4|5|3|kraken|S|out:compra:2
+Arquivista Cego|4|2|6|2|mago|A|in:compra:2
+Besta de Obsidiana|4|5|6|2|lobo|S|provocar
+Cavaleiro Obsidiana|5|6|6|3|cavaleiro|S|escudo
+Colosso de Ossos|5|5|8|2|golem|M|provocar
+Fênix Imperial|5|5|5|4|fenix|F|voar out:area:2
+Hidra Venenosa|5|4|7|3|serpente|N|veneno regen
+Senhor Vampiro|5|5|6|3|demonio|M|voar roubo
+Titã da Forja|5|7|5|3|ogro|F|atropelar
+Leviatã Arcano|5|5|7|3|kraken|A|in:area:2
+Dragão Ancião|6|7|7|4|dragao|F|voar in:area:2
+Dragão do Vazio|6|7|8|4|dragao|S|voar atropelar
+Mãe Floresta|6|5|9|4|ent|N|provocar in:cura:8
+Lich Soberano|6|6|7|4|esqueleto|M|in:reviver:1 roubo
+Serafim Decaído|6|6|6|4|sacerdotisa|A|voar duplo
+Rei Cinzento|6|8|8|4|cavaleiro|M|in:golpe:4 provocar`;
+// nome|custo|raridade|emblema|elemento|efeito|n
+const MAGIAS=`
+Lança Negra|2|1|lanca|S|alvo|4
+Bola de Fogo|3|1|chama|F|alvo|5
+Faísca|1|1|raio|A|alvo|2
+Elixir Rubro|2|1|frasco|M|cura|6
+Bênção da Mata|3|2|folha|N|cura|10
+Grimório Aberto|2|1|livro|A|compra|2
+Visão Proibida|4|2|olho|S|compra|3
+Tormenta de Almas|4|2|vortice|M|area|2
+Chuva de Meteoros|6|3|meteoro|F|area|4
+Grito de Guerra|3|2|espadas|F|reforco|2
+Pele de Casca|2|1|escudo|N|fortalecer|3
+Lâmina Encantada|1|1|espadas|A|fortalecer|1
+Sentença Final|5|3|caveira|M|destruir|0
+Cristal de Mana|0|2|cristal|A|mana|2
+Praga Sombria|3|2|caveira|S|direto|5
+Inverno Súbito|3|2|gelo|A|congelar|3
+Chamado da Matilha|3|2|lua|N|fichas|3
+Ritual do Retorno|4|3|vortice|M|reviver|2`;
+// nome|custo|raridade|emblema|elemento|gatilho|efeito|n
+const ARMADILHAS=`
+Muralha de Espinhos|2|1|folha|N|ataque|dano|4
+Correntes Sombrias|2|2|corrente|S|ataque|cancela|0
+Alçapão do Abismo|4|3|vortice|S|ataque|destruir|0
+Espelho Arcano|3|3|olho|A|ataque|refletir|0
+Lápide Faminta|2|1|caveira|M|invocar|dano|3
+Mina Ígnea|3|2|meteoro|F|invocar|dano|5
+Selo do Silêncio|2|2|cristal|A|magia|anular|0
+Prisão de Gelo|2|1|gelo|A|invocar|congelar|1
+Pacto de Sangue|2|2|frasco|M|ataque|cura|6
+Fúria Encurralada|3|3|chama|F|ataque|area|3`;
+// nome|custo|raridade|cena|elemento|texto
+const CAMPOS=`
+Lua de Sangue|2|3|lua|S|Todas as criaturas ganham +1 de ataque.
+Floresta Sussurrante|2|2|mata|N|Criaturas de Natureza ganham +2 de ataque.
+Vulcão Cinzento|3|3|vulcao|F|No fim de cada turno, 1 de dano em todas as criaturas.
+Santuário Lunar|3|2|templo|A|No início do turno, quem joga recupera 2 de Vida.
+Cripta Esquecida|2|3|cripta|M|Quando uma criatura morre, o dono compra 1 carta.
+Tempestade Arcana|2|2|raios|A|Magias custam 1 a menos.
+Abismo Sombrio|3|4|abismo|S|Criaturas de Sombra e Morte ganham +2 de ataque.
+Forja Infernal|2|4|forja|F|Criaturas de Fogo ganham +2 de ataque.`;
+
+const KW={provocar:["Provocar","Precisa ser atacada primeiro."],impeto:["Ímpeto","Ataca no turno em que entra."],voar:["Voar","Ignora criaturas sem Voar."],escudo:["Escudo","Anula o primeiro dano."],veneno:["Veneno","Destrói a criatura que ferir."],roubo:["Roubo de vida","Seu dano de ataque cura você."],furia:["Fúria","Ferida, ganha +2 de ataque."],atropelar:["Atropelar","Dano que sobra atinge o inimigo."],duplo:["Ataque duplo","Ataca duas vezes."],regen:["Regenerar","Recupera a vida no seu turno."]};
+const EFEITO={compra:n=>`compre ${n} carta${n>1?"s":""}.`,cura:n=>`recupere ${n} de Vida.`,direto:n=>`${n} de dano no inimigo.`,golpe:n=>`${n} de dano numa criatura aleatória.`,area:n=>`${n} de dano nas criaturas inimigas.`,reforco:n=>`suas criaturas ganham +${n}/+${n}.`,mana:n=>`ganhe ${n} de Mana.`,congelar:n=>`congele ${n} criatura inimiga.`,fichas:n=>`invoque ${n} Servo${n>1?"s":""} 1/1.`,reviver:n=>`traga de volta ${n} criatura sua morta.`};
+const MAGIA_TXT={alvo:n=>`${n} de dano numa criatura inimiga.`,cura:n=>`Recupere ${n} de Vida.`,compra:n=>`Compre ${n} cartas.`,area:n=>`${n} de dano em todas as criaturas inimigas.`,reforco:n=>`Suas criaturas ganham +${n}/+${n}.`,fortalecer:n=>`Uma criatura sua ganha +${n}/+${n}.`,destruir:()=>`Destrói uma criatura inimiga.`,mana:n=>`Ganhe ${n} de Mana neste turno.`,direto:n=>`${n} de dano direto no inimigo.`,congelar:n=>`Congela até ${n} criaturas inimigas.`,fichas:n=>`Invoque ${n} Servos 1/1.`,reviver:n=>`Traz de volta ${n} criaturas suas mortas.`};
+const GAT={ataque:"Quando o inimigo atacar",invocar:"Quando o inimigo invocar",magia:"Quando o inimigo usar magia"};
+const ARM_TXT={dano:n=>`${n} de dano nessa criatura.`,cancela:()=>`cancela o ataque e congela o atacante.`,destruir:()=>`destrói o atacante.`,refletir:()=>`cancela o ataque e devolve o dano ao inimigo.`,anular:()=>`a magia é anulada.`,congelar:()=>`congela essa criatura.`,cura:n=>`cancela o ataque e você recupera ${n} de Vida.`,area:n=>`${n} de dano em todas as criaturas inimigas.`};
+
+const CARTAS={},ORDEM=[];
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]+/g,"-");
+function add(c){c.id=slug(c.n);c.num=ORDEM.length;CARTAS[c.id]=c;ORDEM.push(c.id)}
+const linhas=t=>t.trim().split("\n").map(l=>l.split("|"));
+linhas(CRIATURAS).forEach(([n,c,a,v,r,corpo,el,hab])=>{const kw=[],ent=[],sai=[];
+ hab.split(" ").forEach(h=>{const [t,f,q]=h.split(":");if(t==="in")ent.push([f,+q]);else if(t==="out")sai.push([f,+q]);else kw.push(t)});
+ const txt=[...kw.map(k=>`<b>${KW[k][0]}</b>: ${KW[k][1]}`),...ent.map(([f,q])=>`<b>Entrada</b>: ${EFEITO[f](q)}`),...sai.map(([f,q])=>`<b>Último suspiro</b>: ${EFEITO[f](q)}`)].join(" ");
+ add({n,tipo:"criatura",c:+c,a:+a,v:+v,r:+r,corpo,el,kw,ent,sai,txt})});
+linhas(MAGIAS).forEach(([n,c,r,emb,el,fx,q])=>add({n,tipo:"magia",c:+c,r:+r,corpo:emb,el,fx,q:+q,txt:MAGIA_TXT[fx](+q)}));
+linhas(ARMADILHAS).forEach(([n,c,r,emb,el,gat,fx,q])=>add({n,tipo:"armadilha",c:+c,r:+r,corpo:emb,el,gat,fx,q:+q,txt:`${GAT[gat]}: ${ARM_TXT[fx](+q)}`}));
+linhas(CAMPOS).forEach(([n,c,r,cena,el,txt])=>add({n,tipo:"campo",c:+c,r:+r,corpo:cena,el,txt}));
+CARTAS.servo={id:"servo",n:"Servo",tipo:"criatura",c:0,a:1,v:1,r:1,corpo:"espectro",el:"M",kw:[],ent:[],sai:[],txt:"Criado por outra carta.",num:101};
+/* ---------- ilustrações geradas e texturas ---------- */
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+// $B corpo (gradiente), $D sombra, $A brilho do elemento
+const P=(d,f="$B")=>`<path d="${d}" fill="${f}" stroke="#05030a" stroke-width=".9" stroke-linejoin="round"/>`;
+const O=(x,y,r=2.4,f="$A")=>`<circle cx="${x}" cy="${y}" r="${r*2.1}" fill="${f}" opacity=".3"/><circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/><circle cx="${x}" cy="${y}" r="${r*.4}" fill="#fff"/>`;
+const L=(d,c="$A",w=1.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const OSSO="#d9d2bf";
+const CORPOS={
+ imp:P("M32 48L6 28l4 18-6 2 12 8-2 8 22-6zM68 48l26-20-4 18 6 2-12 8 2 8-22-6z","$D")+P("M36 34L26 8l18 20zM64 34L74 8 56 28z",OSSO)+P("M50 26c14 0 20 10 18 22l-8 10 6 26-11-5-5 9-5-9-11 5 6-26-8-10c-2-12 4-22 18-22z")+P("M39 40l9 4-9 3zM61 40l-9 4 9 3z","$A")+L("M42 55q8 6 16 0","#fff",1.4)+L("M45 64l5 10 5-10","$D"),
+ lobo:P("M10 88l10-32 10-14-6-32 20 20h12l20-20-6 32 12 16 8 30-18-10-4 14-18-14-18 14-4-14z")+P("M30 40l20 8 20-8-9 24-11 14-11-14z","$D")+O(39,45,2.2)+O(61,45,2.2)+P("M43 66l7 6 7-6-7-4z","#08050c")+L("M41 69l3 9 3-6M59 69l-3 9-3-6",OSSO,1.6)+L("M28 16l9 13M72 16l-9 13M22 62l10-6M78 62l-10-6","$D",1.4),
+ golem:P("M22 40L4 52l2 28 16 4 8-24zM78 40l18 12-2 28-16 4-8-24z","$D")+P("M28 28l12-9h20l12 9 4 34-10 8 4 18H56l-6-11-6 11H30l4-18-10-8z")+P("M38 12h24l4 18-16 8-16-8z","$D")+P("M28 28l15-4-5 11-12 4zM62 20l15 11-5 8-8-6zM6 54l13-7 3 11z","$A")+O(44,23,2)+O(56,23,2)+P("M50 42l8 10-8 13-8-13z","$A")+L("M34 62l10 6M66 62l-10 6M30 42l8 8M70 42l-8 8","#000",1),
+ corvo:P("M46 42L2 12l12 22-10 2 16 12-10 4 22 10 14-8zM54 42l44-30-12 22 10 2-16 12 10 4-22 10-14-8z")+L("M12 24l26 22M88 24L62 46M16 42l24 10M84 42L60 52","$D",1.2)+P("M50 20c13 0 19 10 17 25l-4 21 11 19-15-7-9 11-9-11-15 7 11-19-4-21c-2-15 4-25 17-25z","$D")+P("M41 36l9 26 9-26-9-7z",OSSO)+O(39,35,2.6)+O(61,35,2.6),
+ esqueleto:P("M74 2l10 5-20 50-8-4z","#b9c6d8")+P("M52 50l19 8-3 6-19-8z","#7a5a2a")+P("M30 40h36l10 16-9 2-6-9-2 20 9 20H55l-6-14-6 14H30l9-20-3-20-7 15-8-3z","$D")+L("M39 49h20M39 55h20M41 61h16M49 43v26",OSSO,2.4)+P("M35 24c0-11 6-17 14-17s14 6 14 17l-5 9v8H40v-8z",OSSO)+P("M40 21h7v8h-7zM51 21h7v8h-7z","#0b0712")+O(44,25,1.6)+O(54,25,1.6)+L("M44 36v5M49 36v5M54 36v5","#1a1220",1.2)+P("M30 40l8-4 4 10-10 2zM68 40l-8-4-4 10 10 2z"),
+ sacerdotisa:P("M50 2a27 27 0 1 0 0 54 27 27 0 0 0 0-54z","none")+L("M50 3a26 26 0 1 1-.1 0","$A",2)+P("M50 16c15 0 19 14 19 24l15 46H16l15-46c0-10 4-24 19-24z")+P("M50 40l13 46H37z","$D")+P("M40 27c2-9 18-9 20 0v11q-10 12-20 0z","#e8c4b0")+P("M37 31c-2-20 28-20 26 0l-7-9-6 4-6-4z","$D")+L("M43 33h5M53 33h5","#1a1220",1.6)+L("M23 12v74","#c9a24a",2.6)+O(23,11,4.4)+L("M38 52l-13 5M62 52l9 9","$B",5)+L("M44 46l6 8 6-8","#c9a24a",1.4),
+ grifo:P("M44 46L6 6l5 24-10-2 12 18-10 3 24 12 17-5zM56 46L94 6l-5 24 10-2-12 18 10 3-24 12-17-5z")+L("M13 28l28 24M87 28L59 52M16 44l24 10M84 44L60 54","$D",1.2)+P("M37 40h26l9 26-7 22-10-3 2-16-7-6-7 6 2 16-10 3-7-22z","$D")+P("M35 16l15-11 17 9 4 15-10-2-7 8 7 11-11 6-13-13z",OSSO)+P("M63 22l19 9-11 2 2 8-14-9z","#d99a2b")+O(52,21,2.2)+L("M39 16L27 4M45 11L41 1",OSSO,2.6),
+ cavaleiro:P("M26 34L6 90l26-13zM74 34l20 56-26-13z","$A")+P("M30 38h40l-4 30 9 22H58l-8-17-8 17H25l9-22z")+P("M12 33l22-10 7 17-21 9zM88 33l-22-10-7 17 21 9z","$D")+P("M38 12l12-7 12 7v21l-12 10-12-10z")+P("M38 14L22 1l8 23zM62 14L78 1l-8 23z","$D")+L("M41 24h18M50 24v13","$A",2.6)+P("M50 46l8 9-8 13-8-13z","$A")+P("M82 4l6 11-4 54h-6l-2-54z","#c5c8d8")+P("M71 66h22v6H71zM79 72h6v15h-6z","$D")+L("M32 70h36","#c9a24a",2),
+ dragao:P("M42 48L1 4l9 30-9 2 15 15-9 6 30 8zM58 48L99 4l-9 30 9 2-15 15 9 6-30 8z","$D")+L("M3 6l40 42M97 6L57 48M10 34l28 20M90 34L62 54M16 56l20 4M84 56l-20 4","$A",1.2)+P("M34 58c-5 17 2 29 17 31s28-4 32-15c-9 6-15 6-19 2 6-8 6-17 4-23z")+P("M35 30l6-9-12-20 18 16h6L71 1 59 21l6 9-4 21-11 14-11-14z")+P("M39 33l9 6-8 2zM61 33l-9 6 8 2z","$A")+P("M42 49l8 15 8-15-8 4z","#12050a")+L("M43 50l3 7 2-4M57 50l-3 7-2-4",OSSO,1.3)+L("M46 70q4 3 8 0M45 77q5 3 10 0M47 83q3 2 6 0","$A",1.4),
+ harpia:P("M42 40L2 10l7 23-7 4 13 8-5 8 15 2-2 11 23-15zM58 40l40-30-7 23 7 4-13 8 5 8-15-2 2 11-23-15z")+L("M8 14l34 30M92 14L58 44","$D",1.3)+P("M42 38h16l4 22-6 8 6 19-8-7-4 9-4-9-8 7 6-19-6-8z","$D")+P("M37 24c0-19 26-19 26 0l7 18-11-7-9 7-9-7-11 7z","$A")+P("M43 21q7-6 14 0v9q-7 8-14 0z","#e8c4b0")+O(47,24,1.3)+O(53,24,1.3)+L("M36 85l-5 4M41 86v4M59 86v4M64 85l5 4","#d99a2b",2),
+ goblin:P("M32 36L2 24l24 26zM68 36l30-12-24 26z")+P("M33 24c6-11 28-11 34 0l4 19-21 19-21-19z")+P("M37 34l10 4-9 3zM63 34l-10 4 9 3z","$A")+L("M41 49q9 7 18 0","#120a10",2.6)+L("M45 51l1 3M55 51l-1 3",OSSO,1.6)+P("M35 57h30l7 21-11 2 4 10H52l-2-12-2 12H35l4-10-11-2z","#4a2f22")+P("M70 62l21-24 2 9-19 21z","#aab2c2")+L("M37 63h26","#c9a24a",2.6)+P("M21 62a13 13 0 1 0 15 14l-4-14z","#5c4428"),
+ ogro:P("M28 28L6 45 2 78l20 6 6-31zM72 28l22 17 4 33-20 6-6-31z")+P("M28 27l22-9 22 9 2 35-8 6 3 22H55l-5-15-5 15H31l3-22-8-6z")+P("M36 13l14-7 14 7v19l-14 11-14-11z","$D")+P("M37 13L29 0l15 9zM63 13l8-13-15 9z",OSSO)+O(44,21,1.9)+O(56,21,1.9)+L("M42 33h16",OSSO,2)+L("M45 30v5M55 30v5",OSSO,2)+L("M34 42l12 8-6 11M66 46l-9 6 4 9M10 58l9 6M90 58l-9 6","#000",1)+P("M28 62h44l-4 10H32z","#3a2418")+P("M45 62h10v9H45z","#c9a24a"),
+ aranha:L("M38 46L14 24 4 40M38 54L10 50 3 70M40 60L18 70 14 88M44 64L34 80 36 89M62 46l24-22 10 16M62 54l28-4 7 20M60 60l22 10 4 18M56 64l10 16-2 9","$B",4)+P("M50 8c18 0 24 13 20 26-4 10-12 14-20 14s-16-4-20-14C26 21 32 8 50 8z")+P("M50 14l8 12-8 16-8-16z","$A")+P("M50 46c10 0 16 8 15 17l-15 12-15-12c-1-9 5-17 15-17z","$D")+O(44,57,2)+O(56,57,2)+O(47,51,1)+O(53,51,1)+L("M44 68l-2 10 5-5M56 68l2 10-5-5",OSSO,1.8),
+ serpente:P("M22 84c-10-14 2-24 24-24s28-8 20-16-28-2-24-18c2-9 12-16 24-12l-6 8c-12 0-10 8 2 11 20 6 30 18 16 31-8 7-26 6-30 12-2 5 6 8 14 6l-8 9c-12 4-26 2-32-7z")+P("M54 14l14-10-2 12 16-2 12 16-12 12-14-6-12 4-6-14z")+P("M94 30l-20 2-8 8 16 2z","#14060a")+L("M90 31l-3 7M76 33l-2 5",OSSO,1.8)+L("M84 40l8 8 3-3M92 48l-1 4","#e0324a",1.4)+O(72,18,2.4)+L("M66 6L58 1M60 14l-12-4","$A",2.4)+L("M30 70q10 6 24 0M36 62q10 4 18-2M56 30q8 2 12 8","$D",1.2),
+ espectro:P("M50 6c22 0 28 20 26 38l12 30-13-7-3 21-10-15-8 17-9-15-12 12v-21l-19 8 14-28C25 25 29 6 50 6z")+P("M50 15c13 0 18 11 15 23l-15 18-15-18c-3-12 2-23 15-23z","#06040c")+O(43,32,2.6)+O(57,32,2.6)+L("M44 46q6-4 12 0","$A",1.2)+L("M26 56l-15 4-6-6M11 60l-3 8M74 56l15 4 6-6M89 60l3 8","$B",3),
+ mago:P("M50 22c14 0 20 12 20 24l14 44H16l14-44c0-12 6-24 20-24z")+P("M50 48l10 42H40z","$D")+P("M50 2c16 4 22 20 18 36l-18-8-18 8C28 22 34 6 50 2z","$D")+P("M50 18c9 0 13 8 11 17l-11 10-11-10c-2-9 2-17 11-17z","#05030a")+O(45,29,1.7)+O(55,29,1.7)+L("M32 52l-14 8M68 52l14-4","$B",6)+L("M84 20l-4 70","#6b4a2a",3)+P("M84 6l8 10-8 12-8-12z","$A")+O(16,56,5)+L("M42 60h16M40 74h20","#c9a24a",1.4),
+ demonio:P("M38 42L4 16l6 26-8 8 16 2-6 14 28-12zM62 42l34-26-6 26 8 8-16 2 6 14-28-12z","$D")+P("M38 22C22 20 18 8 22 0c4 10 12 12 22 10zM62 22c16-2 20-14 16-22-4 10-12 12-22 10z",OSSO)+P("M34 40l16-6 16 6 8 22-10-4-4 14 8 18H56l-6-13-6 13H32l8-18-4-14-10 4z")+P("M50 10c11 0 15 9 13 18l-13 14-13-14c-2-9 2-18 13-18z")+P("M40 23l9 5-8 2zM60 23l-9 5 8 2z","$A")+L("M45 35h10l-2 4-3-3-3 3z",OSSO,1)+P("M50 46l7 8-7 10-7-10z","$A")+L("M66 74q22 6 20-12l6 2-8-10-6 12","$B",3),
+ ent:P("M34 90l6-20-8-22-18-8-2-14 8 10 14 2-6-22 12 16 4-26 6 24 8-22-1 24 14-16-6 24 18-4 8-10-4 18-18 10-8 18 8 20-12-8-6 6-5-8z")+P("M14 26c-12-4-10-18 4-18 0-10 18-10 18 0 10-2 10 12 0 14-4 6-14 8-22 4zM66 20c-6-10 4-18 14-12 12-6 22 10 10 16-6 6-18 4-24-4zM38 10c2-12 20-12 24 0-4 8-18 10-24 0z","$A")+P("M42 44l7 4-7 3zM58 44l-7 4 7 3z","#fff2a8")+L("M43 58l5-3 4 4 6-3","#0c0608",2.6)+L("M45 66l2 14M57 62l-2 20","#000",.8),
+ fenix:P("M45 48C30 40 14 36 2 6c14 14 20 12 26 12C18 14 14 8 14 2c12 14 26 16 34 34zM55 48C70 40 86 36 98 6 84 20 78 18 72 18c10-4 14-10 14-16-12 14-26 16-34 34z","$A")+L("M8 14q16 20 38 30M92 14Q76 34 54 44","#fff3b0",1.4)+P("M50 22c10 4 12 16 8 28l-2 12 10 26-11-11-5 13-5-13-11 11 10-26-2-12c-4-12-2-24 8-28z")+P("M50 12c8 0 11 6 9 13l-9 9-9-9c-2-7 1-13 9-13z")+P("M46 25l4 12 4-12z","#d99a2b")+O(45,21,1.6,"#fff6c9")+O(55,21,1.6,"#fff6c9")+L("M50 12Q46 2 56 0q-5 4-1 10","#ffd24a",2.4),
+ kraken:P("M50 4c24 0 30 22 24 40l-8 12c8 14 16 14 26 4-2 20-20 26-32 8 2 12 6 18 14 20-14 6-22-6-22-18-2 12-4 22-18 20 8-4 10-10 10-22-10 18-30 14-34-6 10 10 20 8 26-6l-10-12C20 26 26 4 50 4z")+P("M36 30l11 5-9 5zM64 30l-11 5 9 5z","$A")+O(50,18,3)+L("M40 50q10 7 20 0","#05030a",2)+L("M16 70h.1M24 72h.1M80 68h.1M70 70h.1M40 76h.1M62 76h.1","$A",3),
+ escorpiao:L("M32 62L8 54 3 68M34 70L14 72l-6 14M40 76L28 88M68 62l24-8 5 14M66 70l20 2 6 14M60 76l12 12","$B",4)+P("M52 56c18-4 30-20 22-36-5-10-18-13-26-6l5 6c8-4 15 2 15 10 0 10-10 17-22 18z","$D")+P("M48 14L34 8l4 12-6 8 18-6z","$A")+P("M34 56h32l6 14-10 12H38L28 70z")+P("M30 58L14 40l2-16 8 10 8-10 4 18-6 6 8 6zM70 58l16-18-2-16-8 10-8-10-4 18 6 6-8 6z")+O(44,64,2)+O(56,64,2)+L("M38 74h24M42 80h16","$D",1.4),
+ elemental:P("M50 2l14 22-4 8 20 4 14 22-20 4-4 16-14 2-6 12-8-14-14 2-6-18-18-8 16-18 18-4-4-10z")+P("M50 22l14 20-4 24-10 12-10-12-4-24z","$D")+P("M50 34l9 14-9 18-9-18z","$A")+O(50,50,5,"#fff")+O(43,34,1.6)+O(57,34,1.6)+P("M8 24l8-8 6 10-8 8zM82 18l12 2-4 12zM80 76l12-4-2 14zM12 74l10 4-8 10z","$A")
+};
+const EMBLEMAS={
+ lanca:P("M50 2l12 24-7 4 2 32-7 26-7-26 2-32-7-4z","$A")+L("M30 30q-16 16 4 36M70 30q16 16-4 36","$B",3),
+ chama:P("M50 4c4 20 28 26 26 52-2 18-13 30-26 30S24 74 24 58c0-14 10-18 10-32 10 6 12 14 10 22 10-8 14-24 6-44z","$A")+P("M50 46c10 10 14 18 10 28-3 8-17 8-20 0-4-10 4-16 10-28z","#ffe9a0"),
+ raio:P("M60 2L24 50h20L34 88l42-52H54z","$A")+L("M20 20l10 6M80 62l-10-6M76 12l-8 10M24 76l8-10","$A",2),
+ frasco:P("M42 10h16v8h-4v14c15 6 21 19 17 35-4 13-12 20-21 20s-17-7-21-20c-4-16 2-29 17-35V18h-4z","#8aa0c8")+P("M32 55q9-7 18 0t18 0c2 19-8 31-18 31s-20-12-18-31z","$A")+P("M41 5h18v9H41z","#c9963c")+O(45,68,3,"#fff"),
+ folha:P("M50 4c34 16 38 56 0 80C12 60 16 20 50 4z","$A")+L("M50 14v72M50 34L32 24M50 34l18-10M50 52L28 42M50 52l22-10M50 68L34 60M50 68l16-8","#10301a",2),
+ livro:P("M50 24C36 12 18 14 8 20v56c12-6 30-6 42 6 12-12 30-12 42-6V20c-10-6-28-8-42 4z","#e6dcc0")+L("M50 24v58","#5a3a20",2)+L("M16 30q14-4 26 2M16 42q14-4 26 2M16 54q14-4 26 2M58 32q14-6 26-2M58 44q14-6 26-2","#6a5a48",1.6)+O(50,10,5)+L("M36 8l-6-4M64 8l6-4","$A",2),
+ olho:P("M4 46c20-34 72-34 92 0-20 34-72 34-92 0z","#1a0e28")+P("M50 26a20 20 0 1 1-.1 0z","$A")+P("M50 30q10 16 0 32-10-16 0-32z","#05030a")+L("M50 8V0M22 16l-6-8M78 16l6-8M50 84v6M22 76l-6 8M78 76l6 8","$A",2.4),
+ vortice:L("M14 70C-2 28 40-4 70 14s22 54-8 58-36-30-12-38 24 18 4 20","$A",6)+L("M22 78C40 92 80 86 90 52","$B",3)+O(52,46,4,"#fff"),
+ meteoro:P("M2 2l52 30-8 6zM34 0l34 34-12 0zM0 34l36 18-8 8z","$A")+P("M62 34l20 6 10 18-8 22-22 8-20-12-2-22z","#3a2a30")+L("M52 50l12 8-4 14M74 46l-4 12 12 10","$A",2.4),
+ espadas:P("M14 4l12 4 48 56-8 8L18 24zM86 4l-12 4-48 56 8 8 48-48z","#c5c8d8")+P("M60 68l18-16 6 6-18 18zM40 68L22 52l-6 6 18 18zM70 76l12 12 8-8-12-12zM30 76L18 88l-8-8 12-12z","#c9a24a")+O(50,40,4),
+ escudo:P("M50 4l36 12v30c0 22-18 36-36 42C32 82 14 68 14 46V16z","#8b93ab")+P("M50 14l26 9v23c0 16-13 27-26 32-13-5-26-16-26-32V23z","$D")+P("M50 24l12 20-12 24-12-24z","$A"),
+ caveira:P("M20 40c0-22 14-36 30-36s30 14 30 36l-10 18v16H30V58z",OSSO)+P("M28 34l18 6-4 14-14-4zM72 34l-18 6 4 14 14-4z","#0b0712")+O(37,45,3)+O(63,45,3)+P("M50 52l6 10H44z","#0b0712")+L("M36 66v8M45 66v8M55 66v8M64 66v8","#1a1220",2)+L("M14 86l72-12M14 74l72 12",OSSO,5),
+ cristal:P("M50 2l22 28-6 40-16 18-16-18-6-40z","$A")+L("M50 2v86M28 30l22 12 22-12M34 70l16-28 16 28","#fff",1)+P("M16 52l10-12 6 18-6 14zM84 52l-10-12-6 18 6 14z","$B"),
+ gelo:L("M50 4v82M14 24l72 42M14 66l72-42M50 18l-10-10M50 18l10-10M50 72l-10 10M50 72l10 10M26 31l-14 2M26 31l-2-13M74 59l14-2M74 59l2 13M26 59l-14-2M26 59l-2 13M74 31l14 2M74 31l2-13","$A",4)+O(50,45,6,"#fff"),
+ corrente:[0,1,2,3,4].map(i=>`<ellipse cx="${14+i*18}" cy="${18+i*14}" rx="13" ry="8" transform="rotate(${i%2?-20:55} ${14+i*18} ${18+i*14})" fill="none" stroke="#9aa0b5" stroke-width="5"/><ellipse cx="${86-i*18}" cy="${18+i*14}" rx="13" ry="8" transform="rotate(${i%2?20:-55} ${86-i*18} ${18+i*14})" fill="none" stroke="#6c728a" stroke-width="5"/>`).join("")+O(50,46,6),
+ lua:P("M62 6C34 6 16 26 16 48s18 40 44 40c10 0 18-3 24-8-26 4-44-12-44-34 0-20 10-34 22-40z","$A")+CORPOS.lobo.replace(/^/,'<g transform="translate(34 40) scale(.55)">')+"</g>"
+};
+const HEX=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,t)=>"#"+HEX(a).map((v,i)=>Math.round(v+(HEX(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+function defs(el,R){const c=ELEM[el].c;const base=["#46305f","#3d4352","#55312c","#2f4a3a","#2c3f5e","#4a2a44"][R()*6|0];
+ const b=mix(base,c,.18+R()*.2);
+ return{A:c,D:mix(b,"#000000",.55),B:"url(#b)",def:`<linearGradient id="b" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${mix(b,"#ffffff",.38)}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${mix(b,"#000000",.7)}"/></linearGradient>
+<filter id="t" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".16 .2" numOctaves="4" seed="${R()*999|0}" result="n"/><feDiffuseLighting in="n" surfaceScale="1.8" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1=".95" k2=".5" k3="0" k4="0" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in"/></filter>`}}
+const pinta=(s,k)=>s.replace(/\$B/g,k.B).replace(/\$D/g,k.D).replace(/\$A/g,k.A);
+function adornos(c,R){let s="";if(c.r>=3)s+=L("M50 90 A46 46 0 1 1 50.1 90","$A",.7).replace('fill="none"','fill="none" opacity=".6" stroke-dasharray="2 5"');
+ if(c.r===4)s+=P("M36 8l5-8 4 6 5-9 5 9 4-6 5 8z","#e8b94a");
+ const t=R()*4|0;for(let i=0;i<5+c.r*2;i++){const x=R()*100,y=R()*90;
+  s+=t===0?O(x,y,.6+R()):t===1?L(`M${x} ${y}l${R()*4-2} -${3+R()*5}`,"$A",1):t===2?P(`M${x} ${y}l2 -5 2 5-2 3z`,"$A"):L(`M${x} ${y}q4 -4 8 0`,"$A",.7)}
+ return s}
+function cenario(tipo,el,R){const c=ELEM[el].c,esc=mix(c,"#05030c",.86),med=mix(c,"#0a0614",.62);
+ const monte=(y,a,cor)=>{let d=`M-5 95V${y}`;for(let x=-5;x<=115;x+=10)d+=`L${x} ${y-R()*a}`;return `<path d="${d}V95z" fill="${cor}"/>`};
+ let s=`<radialGradient id="ceu" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="${mix(c,"#120a20",.3)}"/><stop offset=".55" stop-color="${med}"/><stop offset="1" stop-color="#05030b"/></radialGradient><rect width="100" height="90" fill="url(#ceu)"/>`;
+ const lua=(x,y,r,cor)=>`<circle cx="${x}" cy="${y}" r="${r*1.7}" fill="${cor}" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r}" fill="${cor}" opacity=".75"/><circle cx="${x-r/3}" cy="${y-r/4}" r="${r/4}" fill="#000" opacity=".15"/>`;
+ const arvores=()=>Array.from({length:9},(_,i)=>{const x=i*12+R()*6,h=22+R()*30;return `<path d="M${x} ${90-h}l8 ${h*.6}h-5l7 ${h*.4}H${x-10}l7-${h*.4}h-5z" fill="#06040c" opacity="${.6+R()*.4}"/>`}).join("");
+ const colunas=()=>[6,20,74,90].map(x=>{const h=30+R()*40;return `<path d="M${x-4} 90V${90-h}l3-3 2 5 3-4V90z" fill="#0b0814"/><path d="M${x-6} 86h12v4h-12z" fill="#171022"/>`}).join("");
+ const raio=()=>`<path d="M${R()*90} 0l${R()*10-5} 18 6 2-8 22 4 1-5 18" fill="none" stroke="${mix(c,"#ffffff",.5)}" stroke-width=".9"/>`;
+ if(tipo==="mata")s+=lua(72,20,10,"#dfe8c8")+monte(68,12,esc)+arvores();
+ else if(tipo==="vulcao")s+=`<path d="M-5 90L34 30l8 6 8-4 8 5L106 90z" fill="#120a10"/><path d="M36 32l6 12 3-6 4 26 5-22 5 8 0-18-8 4z" fill="#ff7a1f"/><ellipse cx="48" cy="24" rx="26" ry="10" fill="#ff5a1f" opacity=".3"/>`+monte(84,8,"#08050a");
+ else if(tipo==="templo")s+=lua(50,26,17,"#dbe9ff")+colunas()+monte(82,5,esc);
+ else if(tipo==="cripta")s+=monte(66,8,esc)+[10,28,70,88].map(x=>`<path d="M${x-6} 90V72a6 6 0 0 1 12 0v18z" fill="#141020" stroke="#2c2440"/><path d="M${x} 72v8m-3-5h6" stroke="#3b3258" stroke-width="1.2"/>`).join("");
+ else if(tipo==="raios")s+=raio()+raio()+raio()+monte(74,16,esc);
+ else if(tipo==="abismo")s+=Array.from({length:6},(_,i)=>`<ellipse cx="50" cy="48" rx="${50-i*7}" ry="${34-i*5}" fill="none" stroke="${c}" opacity="${.12+i*.09}" stroke-width="1.4" transform="rotate(${i*17} 50 48)"/>`).join("")+monte(86,14,"#04020a");
+ else if(tipo==="forja")s+=`<path d="M0 90V30h12V12h10v18h14V90zM64 90V36h12V8h12v28h12v54z" fill="#0d0809"/><rect x="14" y="50" width="12" height="16" fill="#ff7a1f"/><rect x="74" y="54" width="14" height="14" fill="#ff7a1f"/>`+monte(82,6,"#140806");
+ else s+=lua(24,20,12,tipo==="lua"?"#ff4d52":mix(c,"#ffffff",.6))+monte(70,26,mix(esc,"#ffffff",.05))+monte(80,16,esc)+monte(88,8,"#06040b");
+ for(let i=0;i<16;i++)s+=`<circle cx="${R()*100}" cy="${R()*55}" r="${R()*.6+.15}" fill="#fff" opacity="${R()*.7}"/>`;
+ s+=`<ellipse cx="50" cy="84" rx="66" ry="13" fill="${c}" opacity=".16"/><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100" height="90" filter="url(#g)" opacity=".16" style="mix-blend-mode:overlay"/><radialGradient id="v"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".85"/></radialGradient><rect width="100" height="90" fill="url(#v)"/>`;
+ return s}
+const cacheArte={};
+const uri=(svg,vb="0 0 100 90",par="xMidYMid slice")=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="300" height="270" preserveAspectRatio="${par}">${svg}</svg>`);
+function figura(c,R){const k=defs(c.el,R);
+ const base=c.tipo==="criatura"?CORPOS[c.corpo]:c.tipo==="campo"?"":EMBLEMAS[c.corpo];
+ const flip=c.tipo==="criatura"&&R()<.5?"translate(100 0) scale(-1 1)":"";
+ return{def:k.def,corpo:base?`<g transform="${flip}" filter="url(#t)">${pinta(base,k)}</g>`:"",ador:c.tipo==="criatura"?pinta(adornos(c,R),k):""}}
+// inteira=true: ilustração com cenário; false: só a figura (holograma)
+function arte(id,inteira=true){const ch=id+inteira;if(cacheArte[ch])return cacheArte[ch];
+ const c=CARTAS[id],R=rng(c.num*7919+13);for(let i=0;i<4;i++)R();const f=figura(c,R);
+ const cenas={S:["abismo","lua","monte"],F:["vulcao","forja","monte"],N:["mata","mata","monte"],A:["templo","raios","monte"],M:["cripta","cripta","monte"]};
+ const cena=c.tipo==="campo"?c.corpo:cenas[c.el][R()*3|0];
+ if(!inteira)return cacheArte[ch]=uri(f.def+f.corpo,"-4 -4 108 98","xMidYMax meet");
+ const escala=c.tipo==="criatura"?`<g transform="translate(4 6) scale(.92)">`:`<g transform="translate(14 12) scale(.72)">`;
+ return cacheArte[ch]=uri(cenario(cena,c.el,R)+f.def+escala+f.ador+f.corpo+"</g>")}
+
+/* texturas de pedra, metal e couro desenhadas em canvas */
+function textura(tam,base,desenha,semente){const cv=document.createElement("canvas");cv.width=cv.height=tam;const x=cv.getContext("2d"),R=rng(semente);
+ x.fillStyle=base;x.fillRect(0,0,tam,tam);desenha(x,R,tam);return `url(${cv.toDataURL("image/png")})`}
+function graos(x,R,t,n,a){for(let i=0;i<n;i++){x.fillStyle=R()<.5?`rgba(255,255,255,${R()*a})`:`rgba(0,0,0,${R()*a*2.4})`;const s=R()*2+.5;x.fillRect(R()*t,R()*t,s,s)}}
+function rachas(x,R,t,n){for(let i=0;i<n;i++){let px=R()*t,py=R()*t;x.beginPath();x.moveTo(px,py);for(let j=0;j<6;j++){px+=R()*30-15;py+=R()*30-15;x.lineTo(px,py)}x.strokeStyle="rgba(0,0,0,.45)";x.lineWidth=R()*1.4+.3;x.stroke()}}
+function manchas(x,R,t,n,cor){for(let i=0;i<n;i++){const px=R()*t,py=R()*t,r=8+R()*36,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,cor+(R()*.16)+")");g.addColorStop(1,cor+"0)");x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}}
+function aplicaTexturas(){const s=document.documentElement.style;
+ s.setProperty("--pedra",textura(192,"#1b1724",(x,R,t)=>{manchas(x,R,t,60,"rgba(130,110,170,");manchas(x,R,t,40,"rgba(0,0,0,");graos(x,R,t,5200,.09);rachas(x,R,t,14)},11));
+ s.setProperty("--metal",textura(128,"#3a3444",(x,R,t)=>{for(let y=0;y<t;y++){x.fillStyle=R()<.5?`rgba(255,255,255,${R()*.13})`:`rgba(0,0,0,${R()*.22})`;x.fillRect(0,y,t,1)}graos(x,R,t,900,.08)},23));
+ s.setProperty("--couro",textura(160,"#22141c",(x,R,t)=>{for(let i=0;i<900;i++){x.beginPath();x.arc(R()*t,R()*t,R()*4+1,0,7);x.strokeStyle=R()<.5?"rgba(255,210,220,.06)":"rgba(0,0,0,.4)";x.stroke()}graos(x,R,t,2600,.06)},37));
+ s.setProperty("--papiro",textura(160,"#dccda8",(x,R,t)=>{manchas(x,R,t,30,"rgba(120,80,30,");manchas(x,R,t,20,"rgba(255,250,225,");graos(x,R,t,2200,.07)},53));
+ s.setProperty("--poeira",textura(256,"rgba(0,0,0,0)",(x,R,t)=>{manchas(x,R,t,36,"rgba(160,120,220,");for(let i=0;i<150;i++){x.fillStyle=`rgba(255,255,255,${R()*.45})`;x.fillRect(R()*t,R()*t,1,1)}},41));
+}
+/* ---------- regras (sem tela) ---------- */
+let M=null,uid=1;
+const ev=e=>M.ev.push(e);
+const embaralhar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const jogador=(deck,vida)=>({vida,max:vida,deck:embaralhar([...deck]),mao:[],campo:[null,null,null],arm:[],mortos:[],mana:0,teto:0,cansaco:0});
+function novaPartida(d0,d1,vida1){M={p:[jogador(d0,30),jogador(d1,vida1)],terreno:null,fim:null,ev:[]};
+ for(let i=0;i<4;i++){comprar(0);comprar(1)}inicioTurno(0);M.ev=[];return M}
+function comprar(s){const p=M.p[s];if(!p.deck.length){feridaHeroi(s,++p.cansaco);return}const c=p.deck.pop();if(p.mao.length<8)p.mao.push(c)}
+const custo=id=>{const c=CARTAS[id];return Math.max(0,c.c-(c.tipo==="magia"&&M.terreno==="tempestade-arcana"?1:0))};
+function ataqueDe(u){const c=CARTAS[u.id],t=M.terreno;let a=u.a;
+ if(t==="lua-de-sangue")a++;
+ if(t==="floresta-sussurrante"&&c.el==="N")a+=2;
+ if(t==="abismo-sombrio"&&(c.el==="S"||c.el==="M"))a+=2;
+ if(t==="forja-infernal"&&c.el==="F")a+=2;
+ if(u.kw.includes("furia")&&u.v<u.max)a+=2;
+ return a}
+const tem=(u,k)=>u.kw.includes(k);
+const vivos=s=>M.p[s].campo.filter(Boolean);
+function checar(){if(M.fim!==null)return;if(M.p[1].vida<=0)M.fim=0;else if(M.p[0].vida<=0)M.fim=1}
+function feridaHeroi(s,n){if(n<=0)return;M.p[s].vida-=n;ev({t:"dano",alvo:"h"+s,n});checar()}
+function curar(s,n){const p=M.p[s],q=Math.min(n,p.max-p.vida);if(q>0){p.vida+=q;ev({t:"cura",alvo:"h"+s,n:q})}}
+function ferir(u,n){if(n<=0||u.v<=0)return 0;if(u.escudo){u.escudo=false;ev({t:"escudo",alvo:u.uid});return 0}u.v-=n;ev({t:"dano",alvo:u.uid,n});return n}
+function invocar(s,id){const p=M.p[s],i=p.campo.indexOf(null);if(i<0)return null;const c=CARTAS[id];
+ const u={uid:uid++,id,a:c.a,v:c.v,max:c.v,kw:[...c.kw],escudo:c.kw.includes("escudo"),ataques:c.kw.includes("impeto")?(c.kw.includes("duplo")?2:1):0,gelo:0};
+ p.campo[i]=u;ev({t:"invoca",alvo:u.uid,id});return u}
+function limpar(){let mais=true;while(mais){mais=false;
+ for(let s=0;s<2;s++)M.p[s].campo.forEach((u,i)=>{if(u&&u.v<=0){mais=true;M.p[s].campo[i]=null;ev({t:"morre",alvo:u.uid,id:u.id});
+   if(u.id!=="servo")M.p[s].mortos.push(u.id);
+   CARTAS[u.id].sai.forEach(([f,q])=>efeito(s,f,q,null));
+   if(M.terreno==="cripta-esquecida")comprar(s)}})}checar()}
+function efeito(s,f,q,dono){const o=1-s;
+ if(f==="compra")for(let i=0;i<q;i++)comprar(s);
+ else if(f==="cura")curar(s,q);
+ else if(f==="direto")feridaHeroi(o,q);
+ else if(f==="golpe"){const a=vivos(o).filter(u=>u.v>0);if(a.length)ferir(a[Math.random()*a.length|0],q)}
+ else if(f==="area")vivos(o).forEach(u=>ferir(u,q));
+ else if(f==="reforco")vivos(s).forEach(u=>{if(u!==dono){u.a+=q;u.v+=q;u.max+=q;ev({t:"buff",alvo:u.uid})}});
+ else if(f==="mana")M.p[s].mana+=q;
+ else if(f==="congelar")vivos(o).sort((a,b)=>ataqueDe(b)-ataqueDe(a)).slice(0,q).forEach(u=>{u.gelo=2;ev({t:"gelo",alvo:u.uid})});
+ else if(f==="fichas")for(let i=0;i<q;i++)invocar(s,"servo");
+ else if(f==="reviver"){const m=M.p[s].mortos;for(let i=0;i<q&&m.length&&M.p[s].campo.includes(null);i++)invocar(s,m.pop())}}
+function armadilha(dono,gat){const p=M.p[dono],i=p.arm.findIndex(id=>CARTAS[id].gat===gat);if(i<0)return null;const id=p.arm.splice(i,1)[0];ev({t:"armadilha",lado:dono,id});return CARTAS[id]}
+/* alvo exigido pela carta: "inimigo", "aliado" ou null */
+const pedeAlvo=c=>c.tipo!=="magia"?null:(c.fx==="alvo"||c.fx==="destruir")?"inimigo":c.fx==="fortalecer"?"aliado":null;
+function podeJogar(s,id){const p=M.p[s],c=CARTAS[id];if(custo(id)>p.mana||M.fim!==null)return "Falta Mana.";
+ if(c.tipo==="criatura"&&!p.campo.includes(null))return "Seu campo está cheio.";
+ if(c.tipo==="armadilha"&&p.arm.length>=2)return "Você já tem 2 armadilhas.";
+ if(c.tipo==="campo"&&M.terreno===id)return "Esse campo já está ativo.";
+ const a=pedeAlvo(c);if(a&&!vivos(a==="inimigo"?1-s:s).length)return "Não há alvo.";
+ if(c.tipo==="magia"&&c.fx==="reviver"&&(!p.mortos.length||!p.campo.includes(null)))return "Não há quem reviver.";
+ if(c.tipo==="magia"&&c.fx==="fichas"&&!p.campo.includes(null))return "Seu campo está cheio.";
+ return null}
+function jogar(s,h,alvoUid){const p=M.p[s],id=p.mao[h],c=CARTAS[id],o=1-s;if(!c||podeJogar(s,id))return false;
+ const alvo=alvoUid&&[...vivos(0),...vivos(1)].find(u=>u.uid===alvoUid);
+ if(pedeAlvo(c)&&!alvo)return false;
+ p.mana-=custo(id);p.mao.splice(h,1);
+ if(c.tipo==="criatura"){const u=invocar(s,id);const a=armadilha(o,"invocar");
+   c.ent.forEach(([f,q])=>efeito(s,f,q,u));
+   if(a){if(a.fx==="dano")ferir(u,a.q);else{u.gelo=2;u.ataques=0;ev({t:"gelo",alvo:u.uid})}}}
+ else if(c.tipo==="campo"){M.terreno=id;ev({t:"campo",id,lado:s})}
+ else if(c.tipo==="armadilha"){p.arm.push(id);ev({t:"arma",lado:s})}
+ else{ev({t:"magia",id,lado:s,alvo:alvoUid});
+   if(!armadilha(o,"magia")){
+     if(c.fx==="alvo")ferir(alvo,c.q);
+     else if(c.fx==="destruir"){alvo.v=0;alvo.escudo=false}
+     else if(c.fx==="fortalecer"){alvo.a+=c.q;alvo.v+=c.q;alvo.max+=c.q;ev({t:"buff",alvo:alvo.uid})}
+     else efeito(s,c.fx,c.q,null)}}
+ limpar();return true}
+/* quem pode ser atacado por u (lado s) */
+function alvosDe(s,u){const o=1-s,lista=vivos(o),prov=lista.filter(x=>tem(x,"provocar"));
+ if(prov.length)return{criaturas:prov,heroi:false};
+ const voa=tem(u,"voar");return{criaturas:lista,heroi:!lista.length||(voa&&!lista.some(x=>tem(x,"voar")))}}
+const pronta=u=>u.ataques>0&&!u.gelo&&ataqueDe(u)>0;
+function atacar(s,u,alvo){const o=1-s,legal=alvosDe(s,u);if(!pronta(u)||M.fim!==null)return false;
+ const d=alvo==="h"?null:legal.criaturas.find(x=>x.uid===alvo);if(alvo==="h"?!legal.heroi:!d)return false;
+ u.ataques--;const a=armadilha(o,"ataque");
+ if(a){if(a.fx==="cancela"){u.gelo=2;ev({t:"gelo",alvo:u.uid});return true}
+   if(a.fx==="cura"){curar(o,a.q);return true}
+   if(a.fx==="refletir"){feridaHeroi(s,ataqueDe(u));return true}
+   if(a.fx==="destruir"){u.v=0;limpar();return true}
+   if(a.fx==="dano")ferir(u,a.q);else if(a.fx==="area")vivos(s).forEach(x=>ferir(x,a.q));
+   if(u.v<=0){limpar();return true}}
+ const forca=ataqueDe(u);let causado=0;
+ if(!d){feridaHeroi(o,forca);causado=forca}
+ else{const volta=ataqueDe(d),antes=d.v;causado=ferir(d,forca);const sofrido=ferir(u,volta);
+   if(causado&&tem(u,"veneno"))d.v=0;if(sofrido&&tem(d,"veneno"))u.v=0;
+   if(tem(u,"atropelar")&&causado>antes)feridaHeroi(o,causado-antes);
+   causado=Math.min(causado,antes);if(sofrido&&tem(d,"roubo"))curar(o,sofrido)}
+ if(tem(u,"roubo"))curar(s,causado);
+ limpar();return true}
+function inicioTurno(s){const p=M.p[s];p.teto=Math.min(8,p.teto+1);p.mana=p.teto;comprar(s);
+ if(M.terreno==="santuario-lunar")curar(s,2);
+ vivos(s).forEach(u=>{u.ataques=tem(u,"duplo")?2:1;if(tem(u,"regen")&&u.v<u.max){u.v=u.max;ev({t:"buff",alvo:u.uid})}});checar()}
+function fimTurno(s){vivos(s).forEach(u=>{if(u.gelo)u.gelo--;});
+ if(M.terreno==="vulcao-cinzento"){[...vivos(0),...vivos(1)].forEach(u=>ferir(u,1));limpar()}}
+/* ---------- inteligência do computador ---------- */
+const valor=u=>ataqueDe(u)*1.2+u.v+(u.kw.length?2:0);
+function iaJogada(s){const p=M.p[s],o=1-s;
+ const op=p.mao.map((id,h)=>({id,h,c:CARTAS[id]})).filter(x=>!podeJogar(s,x.id)).sort((a,b)=>custo(b.id)-custo(a.id));
+ for(const x of op){const c=x.c;let alvo=null;
+  if(c.tipo==="magia"){
+   if(c.fx==="alvo"||c.fx==="destruir"){const m=vivos(o).filter(u=>c.fx==="destruir"?valor(u)>7:true).sort((a,b)=>valor(b)-valor(a))[0];if(!m)continue;alvo=m.uid}
+   if(c.fx==="fortalecer")alvo=vivos(s).sort((a,b)=>valor(b)-valor(a))[0].uid;
+   if(c.fx==="area"&&vivos(o).length<2)continue;
+   if(c.fx==="congelar"&&!vivos(o).length)continue;
+   if(c.fx==="reforco"&&vivos(s).length<2)continue;
+   if(c.fx==="cura"&&p.vida>p.max-5)continue;
+   if(c.fx==="mana"&&!p.mao.some(id=>custo(id)>p.mana&&custo(id)<=p.mana+c.q))continue}
+  return{h:x.h,alvo}}
+ return null}
+function iaAtaque(s){const o=1-s;
+ for(const u of vivos(s).filter(pronta)){const l=alvosDe(s,u),f=ataqueDe(u);
+  if(l.heroi&&M.p[o].vida<=vivos(s).filter(pronta).reduce((t,x)=>t+ataqueDe(x),0))return{u,alvo:"h"};
+  const nota=d=>(f>=d.v||tem(u,"veneno")?10+valor(d):0)-(ataqueDe(d)>=u.v&&!u.escudo?valor(u)*.8:0)+ataqueDe(d)*.2;
+  const m=[...l.criaturas].sort((a,b)=>nota(b)-nota(a))[0];
+  if(l.heroi&&(!m||nota(m)<8))return{u,alvo:"h"};
+  if(m)return{u,alvo:m.uid}}
+ return null}
+/* ---------- salvamento, som, efeitos ---------- */
+const $=s=>document.querySelector(s),app=$("#app"),fx=$("#fx");
+const INICIAL=ORDEM.filter(id=>{const c=CARTAS[id];return c.r===1&&c.c<=5}).concat(["sentinela-arcana","muralha-de-espinhos","lapide-faminta","floresta-sussurrante","lua-de-sangue","tormenta-de-almas"]);
+// monta 30 cartas respeitando uma curva de custo, priorizando raridade
+function baralhoPadrao(col){const d=[],cota=[0,3,8,8,6,3,2];const nivel=id=>Math.min(6,Math.max(1,CARTAS[id].c));
+ const lista=ORDEM.filter(id=>col[id]).sort((a,b)=>CARTAS[b].r-CARTAS[a].r||(CARTAS[b].tipo==="criatura")-(CARTAS[a].tipo==="criatura")||CARTAS[b].c-CARTAS[a].c);
+ const poe=(id,limite)=>{for(let i=d.filter(x=>x===id).length;i<maxCopias(id)&&i<col[id]&&d.length<30;i++){const t=CARTAS[id].tipo;
+   if(limite&&(d.filter(x=>nivel(x)===nivel(id)).length>=cota[nivel(id)]||(t!=="criatura"&&d.filter(x=>CARTAS[x].tipo!=="criatura").length>=9)))return;d.push(id)}};
+ lista.forEach(id=>poe(id,true));lista.forEach(id=>poe(id,false));return d}
+const maxCopias=id=>CARTAS[id].r===4?1:2;
+function novoSave(){const col={};INICIAL.forEach(id=>col[id]=(col[id]||0)+1);
+ ["golem-de-musgo","harpia-rubra","esqueleto-espadachim","ogro-pantanoso","sacerdotisa-lunar","ogro-de-pedra","lanca-negra","bola-de-fogo"].forEach(id=>col[id]=2);
+ return{col,deck:baralhoPadrao(col),ouro:150,fase:0,vitorias:0,derrotas:0,som:true,musica:true,rapido:false,viu:false}}
+let save=novoSave();
+try{const s=JSON.parse(localStorage.getItem("pacto-sombrio-v4"));if(s&&s.col&&Array.isArray(s.deck))save={...save,...s}}catch(e){}
+const gravar=()=>{try{localStorage.setItem("pacto-sombrio-v4",JSON.stringify(save))}catch(e){}};
+const calmo=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const espera=ms=>new Promise(r=>setTimeout(r,save.rapido?ms*.5:ms));
+let ac=null,compasso=0,D=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
+function nota(f,dur,tipo="sine",vol=.12,quando=0,fim=f){if(!ac)return;const t=ac.currentTime+quando,o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(fim,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
+const SONS={toque:()=>nota(420,.07,"triangle",.08),invoca:()=>{nota(90,.6,"sawtooth",.1,0,360);nota(660,.4,"sine",.08,.2,990)},golpe:()=>{nota(160,.25,"square",.15,0,35);nota(1200,.07,"sawtooth",.06,0,90)},magia:()=>[392,523,622,932].forEach((f,i)=>nota(f,.3,"sine",.09,i*.07)),morre:()=>nota(300,.5,"sawtooth",.08,0,40),armadilha:()=>{nota(880,.12,"square",.1);nota(220,.4,"sawtooth",.12,.1,55)},campo:()=>[98,147,196,294].forEach((f,i)=>nota(f,1.2,"sine",.1,i*.12)),vitoria:()=>[392,523,659,784].forEach((f,i)=>nota(f,.4,"triangle",.14,i*.14)),derrota:()=>[294,233,175].forEach((f,i)=>nota(f,.55,"triangle",.13,i*.24))};
+const som=n=>{if(save.som)SONS[n]?.()};
+setInterval(()=>{if(!ac||!save.musica||document.hidden)return;const seq=D?[[110,165,220,262],[98,147,196,233],[87,131,175,208],[82,123,165,247]]:[[147,220,294,349],[131,196,262,311]];const a=seq[compasso++%seq.length];a.forEach((f,i)=>nota(f*2,.8,"sine",.03,i*.45));nota(a[0]/2,1.8,"sawtooth",.025)},1900);
+
+const centro=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+function por(html,x,y,css="",cls=""){const d=document.createElement("div");d.innerHTML=html;d.style.cssText=`left:${x}px;top:${y}px;${css}`;d.className=cls;fx.append(d);return d}
+const anima=(el,q,ms,o={})=>el.animate(q,{duration:calmo?1:save.rapido?ms*.6:ms,easing:"ease-out",fill:"forwards",...o}).finished.catch(()=>{});
+const some=(el,q,ms,o)=>anima(el,q,ms,o).then(()=>el.remove());
+function faiscas(p,cor,n=16){if(calmo)return;for(let i=0;i<n;i++){const a=Math.random()*7,d=25+Math.random()*80,s=2+Math.random()*7;some(por("",p.x,p.y,`width:${s}px;height:${s*(1+Math.random())}px;background:${cor};box-shadow:0 0 9px ${cor}`),[{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+20}px) rotate(260deg)`,opacity:0}],750)}}
+const numero=(p,t,cor)=>some(por(t,p.x-18,p.y-28,`color:${cor}`,"num"),[{transform:"scale(2.2)",opacity:0},{transform:"scale(1)",opacity:1,offset:.25},{transform:"translateY(-46px)",opacity:0}],1000);
+const anel=(p,cor)=>some(por("",p.x-30,p.y-15,`width:60px;height:30px;border:3px solid ${cor};border-radius:50%;box-shadow:0 0 18px ${cor},inset 0 0 12px ${cor}`),[{transform:"scale(.2)",opacity:1},{transform:"scale(3)",opacity:0}],650);
+const pilar=(p,cor)=>some(por("",p.x-30,p.y-250,`width:60px;height:260px;background:linear-gradient(transparent,${cor});border-radius:50%;filter:blur(4px)`),[{transform:"scaleX(0)",opacity:0},{transform:"scaleX(1.4)",opacity:.95,offset:.35},{transform:"scaleX(.1)",opacity:0}],700);
+const tremer=(f=9)=>{if(!calmo)app.animate([0,-f,f,-f/2,f/2,0].map(x=>({transform:`translate(${x}px,${-x/3}px)`})),{duration:320})};
+const faixa=(t,cor="#fff")=>some(por(t,0,0,`color:${cor}`,"faixa"),[{transform:"translateX(-100%)",opacity:0},{transform:"none",opacity:1,offset:.22},{transform:"none",opacity:1,offset:.78},{transform:"translateX(100%)",opacity:0}],1200);
+
+/* ---------- carta ---------- */
+const TIPO={criatura:"Criatura",magia:"Magia",armadilha:"Armadilha",campo:"Magia de campo"};
+function carta(id,{cls="",attr="",qtd}={}){const c=CARTAS[id];
+ return `<div class="carta t-${c.tipo} r${c.r} ${cls}" role="button" tabindex="0" aria-label="${c.n}" data-id="${id}" style="--el:${ELEM[c.el].c}" ${attr}><div class="in"><div class="nome"><span>${c.n}</span></div><div class="art"><img src="${arte(id)}" alt="" draggable="false"></div><div class="linha">${TIPO[c.tipo]} · ${ELEM[c.el].n}</div><div class="txt">${c.txt}</div>${c.tipo==="criatura"?`<div class="st"><span class="atk">⚔ ${c.a}</span><i></i><span class="hp">♥ ${c.v}</span></div>`:`<div class="st"><i></i></div>`}</div><span class="custo">${c.c}</span>${qtd?`<span class="qtd">x${qtd}</span>`:""}${c.r>=3?'<span class="holo-brilho"></span>':""}</div>`}
+/* carta grande, com botões */
+function zoom(id,botoes=[],extra=""){document.querySelector(".veu")?.remove();const c=CARTAS[id];
+ const v=document.createElement("div");v.className="veu";
+ v.innerHTML=`<div>${carta(id,{cls:"grande"})}<p class="dica">${RAR[c.r]}. ${extra}</p><div class="acoes">${botoes.map((b,i)=>`<button data-b="${i}" ${b.off?"disabled":""}>${b.t}</button>`).join("")}<button class="sec" data-x>Fechar</button></div></div>`;
+ document.body.append(v);
+ v.onclick=e=>{const b=e.target.closest("[data-b]");if(b&&!b.disabled){v.remove();botoes[+b.dataset.b].f()}else if(e.target===v||e.target.closest("[data-x]"))v.remove()}}
+
+/* ---------- menus ---------- */
+function tela(h){D=null;fx.innerHTML="";document.querySelector(".veu")?.remove();document.body.dataset.campo="";app.innerHTML=h;scrollTo(0,0)}
+const liga=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=()=>{audio();som("toque");f()}};
+const cabeca=(t,extra="")=>`<div class="topo"><h2>${t}</h2>${extra}<button class="sec" id="voltar">Voltar</button></div>`;
+const moeda=()=>`<span class="ouro">● ${save.ouro}</span>`;
+const INVOCADOR=`<svg class="invocador" viewBox="0 0 200 180" aria-hidden="true"><defs><linearGradient id="manto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2357"/><stop offset="1" stop-color="#07040d"/></linearGradient></defs><g class="circulo" fill="none" stroke="#a855f7"><circle cx="100" cy="90" r="84" stroke-width="1"/><circle cx="100" cy="90" r="76" stroke-dasharray="2 6" stroke-width="6"/><circle cx="100" cy="90" r="66"/><path d="M100 24l57 99H43zM100 156L43 57h114z" opacity=".55"/></g><path d="M100 28c24 0 34 21 31 41l28 27-19 4 24 74-33-16-15 21-16-19-16 19-15-21-33 16 24-74-19-4 28-27c-3-20 7-41 31-41z" fill="url(#manto)" stroke="#e11d48" stroke-width="1.4"/><path d="M100 43c15 0 21 12 18 26l-18 20-18-20c-3-14 3-26 18-26z" fill="#030106"/><path d="M87 63l10 4-9 3zM113 63l-10 4 9 3z" fill="#ff4d6d"/><path d="M100 94l-10 66M100 94l10 66M62 104l24 10M138 104l-24 10" stroke="#c9a24a" stroke-width="1.6" fill="none"/><circle cx="156" cy="94" r="16" fill="#a855f7" opacity=".4"/><circle cx="156" cy="94" r="7" fill="#fff"/></svg>`;
+function inicial(){tela(`<div class="tela"><h1>Pacto Sombrio</h1>${INVOCADOR}<button id="comecar">Toque para começar</button></div>`);liga("comecar",menu)}
+function menu(){const f=save.fase;tela(`<div class="tela"><h1>Pacto Sombrio</h1><div class="estat">${moeda()}<span>Vitórias ${save.vitorias}</span><span>Derrotas ${save.derrotas}</span></div><div class="menu">
+ <button id="camp">${f>=FASES.length?"Recomeçar campanha":f?`Continuar campanha (${f+1} de ${FASES.length})`:"Campanha"}</button>
+ <button class="sec" id="livre">Duelo livre</button><button class="sec" id="deck">Meu baralho</button><button class="sec" id="loja">Loja de pacotes</button><button class="sec" id="col">Coleção</button><button class="sec" id="como">Como jogar</button><button class="sec" id="opc">Opções</button></div></div>`);
+ liga("camp",()=>{if(save.fase>=FASES.length){save.fase=0;gravar()}save.viu?previa(save.fase,true):historia(0)});
+ liga("livre",livre);liga("deck",montar);liga("loja",loja);liga("col",()=>colecao("todas"));liga("como",como);liga("opc",opcoes)}
+const CENAS=[["corvo-arauto","Você acorda numa floresta negra, sem nome e sem passado. Um corvo diz que você entregou suas memórias em troca de um dom."],["lanca-negra","O dom é a invocação negra: todo monstro que aceita seu pacto passa a lutar por você, selado numa carta."],["rei-cinzento","Para recuperar quem você era, suba os ranks da Guilda e derrote quem guarda o seu cristal de memória."]];
+function historia(i){tela(`<div class="tela"><img class="retrato" src="${arte(CENAS[i][0])}" alt=""><div class="caixa">${CENAS[i][1]}</div><button id="prox">${i<2?"Continuar":"Fazer o pacto"}</button></div>`);liga("prox",()=>{if(i<2)return historia(i+1);save.viu=true;gravar();previa(save.fase,true)})}
+// nome, rank, retrato, vida, elementos, raridade máx., custo máx., cartas fortes, fala
+const FASES=[
+ ["Pip, o Ladrão","F","diabrete",18,"FN",1,2,[],"Um trombadinha da vila quer as suas cartas. Sua primeira prova."],
+ ["Grak, o Saqueador","E","goblin-saqueador",22,"NF",1,3,[],"Ele tomou a estrada da floresta. A guilda paga por sua cabeça."],
+ ["Irmã Salgueiro","D","ent-anciao",24,"NA",2,4,["floresta-sussurrante"],"A guardiã do pântano não deixa ninguém passar sem lutar."],
+ ["Capitã Ossada","C","campeao-esqueletico",26,"MS",2,5,["cripta-esquecida"],"Seu navio encalhou em terra firme e a tripulação não morre."],
+ ["Morwen, a Bruxa Rubra","B","rainha-harpia",28,"SF",3,5,["lua-de-sangue"],"Harpias cercam a torre dela. Dizem que ela sabe quem apagou a sua memória."],
+ ["Ignar, o Ferreiro","A","tita-da-forja",30,"F",3,6,["forja-infernal","fenix-imperial"],"Ele forjou o cofre que guarda o seu cristal."],
+ ["Sileno, o Arquimago","S","arquivista-cego",30,"AS",4,6,["tempestade-arcana","serafim-decaido"],"Foi ele quem selou as suas lembranças."],
+ ["Vharok, o Rei Cinzento","SS","rei-cinzento",34,"SM",4,6,["rei-cinzento","dragao-do-vazio","abismo-sombrio","lich-soberano"],"O senhor das ruínas segura o cristal. Quebre o pacto dele."]
+].map(([nome,rank,rosto,vida,els,rmax,cmax,fortes,fala])=>({nome,rank,rosto,vida,els,rmax,cmax,fortes,fala}));
+function baralhoInimigo(i){const f=FASES[i],R=rng(1000+i*97),d=[...f.fortes];
+ const pool=ORDEM.filter(id=>{const c=CARTAS[id];return c.r<=f.rmax&&c.c<=f.cmax&&c.tipo!=="campo"&&(f.els.includes(c.el))});
+ const extra=ORDEM.filter(id=>{const c=CARTAS[id];return c.tipo==="criatura"&&c.r<=f.rmax&&c.c<=Math.min(4,f.cmax)});
+ let n=0;while(d.length<30&&n++<900){const lista=R()<.82?pool:extra,id=lista[R()*lista.length|0];if(d.filter(x=>x===id).length<maxCopias(id)&&(CARTAS[id].tipo==="criatura"||d.filter(x=>CARTAS[x].tipo!=="criatura").length<2+i*2))d.push(id)}
+ return d}
+function previa(i,campanha){const f=FASES[i];tela(`<div class="tela">${cabeca("Rank "+f.rank)}<img class="retrato" src="${arte(f.rosto)}" alt=""><div class="caixa"><b>${f.nome}</b><br>${f.fala}<br>Vida do inimigo: ${f.vida}. Recompensa: ${premio(i)} de ouro.</div><button id="lutar">Duelar</button></div>`);
+ liga("voltar",menu);liga("lutar",()=>duelo(i,campanha))}
+const premio=i=>50+i*15;
+function livre(){const max=Math.min(FASES.length-1,Math.max(save.fase,save.vitorias?1:0));
+ tela(`<div class="tela">${cabeca("Duelo livre")}<div class="menu">${FASES.map((f,i)=>`<button class="sec" id="f${i}" ${i>max?"disabled":""}>${i>max?"Trancado":`${f.rank} · ${f.nome}`}</button>`).join("")}</div></div>`);
+ liga("voltar",menu);FASES.forEach((f,i)=>i<=max&&liga("f"+i,()=>previa(i,false)))}
+const FILTROS=[["todas","Todas"],["criatura","Criaturas"],["magia","Magias"],["armadilha","Armadilhas"],["campo","Campos"]];
+const filtros=a=>`<div class="filtros">${FILTROS.map(([k,n])=>`<button class="${k===a?"":"sec"}" data-f="${k}">${n}</button>`).join("")}</div>`;
+const passa=(id,f)=>f==="todas"||CARTAS[id].tipo===f;
+const porCusto=(a,b)=>CARTAS[a].c-CARTAS[b].c||CARTAS[a].num-CARTAS[b].num;
+function colecao(f){const tem=ORDEM.filter(id=>save.col[id]).length,y=scrollY;
+ tela(`${cabeca("Coleção")}<p>${tem} de ${ORDEM.length} cartas. Toque para ampliar.</p>${filtros(f)}<div class="grade">${ORDEM.filter(id=>passa(id,f)).sort(porCusto).map(id=>carta(id,{cls:save.col[id]?"":"falta",qtd:save.col[id]})).join("")}</div>`);
+ liga("voltar",menu);app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>colecao(b.dataset.f));
+ app.querySelectorAll(".grade .carta").forEach(e=>e.onclick=()=>zoom(e.dataset.id,[],save.col[e.dataset.id]?"":"Você ainda não tem esta carta."))}
+function montar(f="todas"){if(typeof f!=="string")f="todas";const y=scrollY,n=id=>save.deck.filter(x=>x===id).length;
+ tela(`${cabeca("Baralho")}<p><b>${save.deck.length} de 30</b> cartas. Toque numa carta para colocar ou tirar.</p><div class="filtros"><button class="sec" id="auto">Montar automático</button><button class="sec" id="limpa">Esvaziar</button></div>${filtros(f)}<div class="grade">${ORDEM.filter(id=>save.col[id]&&passa(id,f)).sort(porCusto).map(id=>carta(id,{cls:n(id)?"nodeck":"",qtd:`${n(id)}/${Math.min(save.col[id],maxCopias(id))}`})).join("")}</div>`);
+ scrollTo(0,y);
+ const refaz=()=>{gravar();montar(f)};
+ liga("voltar",menu);liga("auto",()=>{save.deck=baralhoPadrao(save.col);refaz()});liga("limpa",()=>{save.deck=[];refaz()});
+ app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>montar(b.dataset.f));
+ app.querySelectorAll(".grade .carta").forEach(e=>e.onclick=()=>{audio();const id=e.dataset.id,q=n(id);
+  zoom(id,[{t:"Colocar",off:q>=Math.min(save.col[id],maxCopias(id))||save.deck.length>=30,f:()=>{save.deck.push(id);refaz()}},{t:"Tirar",off:!q,f:()=>{save.deck.splice(save.deck.indexOf(id),1);refaz()}}],`No baralho: ${q}.`)})}
+const PACOTES=[{id:"p1",n:"Pacote comum",preco:100,chance:[0,70,23,6,1]},{id:"p2",n:"Pacote sombrio",preco:250,chance:[0,30,48,18,4],min:2},{id:"p3",n:"Pacote lendário",preco:600,chance:[0,0,50,35,15],min:3}];
+function sortear(pac){const cartas=[];for(let i=0;i<5;i++){let x=Math.random()*100,r=1;for(r=1;r<4;r++){x-=pac.chance[r];if(x<0)break}
+  if(i===4&&pac.min)r=Math.max(r,pac.min);const l=ORDEM.filter(id=>CARTAS[id].r===r);cartas.push(l[Math.random()*l.length|0])}return cartas}
+function loja(){tela(`<div class="tela">${cabeca("Loja",moeda())}${PACOTES.map(p=>`<div class="pacote ${p.id}"><div class="selo"></div><div><b>${p.n}</b><br><small>5 cartas${p.min?`, ao menos 1 ${RAR[p.min].toLowerCase()}`:""}</small></div><button id="${p.id}" ${save.ouro<p.preco?"disabled":""}>● ${p.preco}</button></div>`).join("")}<p>Ganhe ouro vencendo duelos. Tudo aqui usa só o ouro do jogo.</p></div>`);
+ liga("voltar",menu);PACOTES.forEach(p=>liga(p.id,()=>{if(save.ouro<p.preco)return;save.ouro-=p.preco;const c=sortear(p);const novas=c.map(id=>!save.col[id]);c.forEach(id=>save.col[id]=(save.col[id]||0)+1);gravar();abrir(c,novas)}))}
+function abrir(c,novas){som("campo");tela(`<div class="tela">${cabeca("Pacote aberto")}<div class="grade">${c.map((id,i)=>`<div class="vira" style="animation-delay:${i*.35}s">${carta(id)}<p class="dica">${novas[i]?"Nova! ":""}${RAR[CARTAS[id].r]}</p></div>`).join("")}</div><button id="mais">Voltar à loja</button></div>`);
+ c.forEach((id,i)=>setTimeout(()=>{if(app.querySelector(".vira"))som(CARTAS[id].r>2?"magia":"toque")},i*350));
+ liga("voltar",menu);liga("mais",loja);app.querySelectorAll(".grade .carta").forEach(e=>e.onclick=()=>zoom(e.dataset.id))}
+function como(){tela(`<div class="tela">${cabeca("Como jogar")}<div class="caixa"><ul>
+ <li>Cada turno você ganha Mana, até 8, para pagar o custo das cartas.</li><li><b>Criaturas</b> atacam a partir do turno seguinte. Toque nela e depois no alvo.</li><li>O inimigo só recebe ataque direto sem criaturas em campo, ou de quem tem Voar.</li><li><b>Magias</b> agem na hora.</li><li><b>Armadilhas</b> ficam viradas (até 2) e disparam sozinhas.</li><li><b>Magias de campo</b> mudam o cenário e valem para os dois lados. Só uma por vez.</li><li>Segure o dedo sobre uma carta ou criatura para ampliar.</li><li>Zere a Vida do inimigo para vencer.</li></ul></div></div>`);liga("voltar",menu)}
+function opcoes(){const lin=(id,t)=>`<div class="opcao caixa"><span>${t}</span><button class="sec" id="${id}">${save[id]?"Ligado":"Desligado"}</button></div>`;
+ tela(`<div class="tela">${cabeca("Opções")}${lin("som","Efeitos sonoros")}${lin("musica","Música")}${lin("rapido","Batalha rápida")}<button class="sec" id="cheia">Tela cheia</button><button class="sec" id="zerar">Apagar progresso</button></div>`);
+ liga("voltar",menu);["som","musica","rapido"].forEach(k=>liga(k,()=>{save[k]=!save[k];gravar();opcoes()}));
+ liga("cheia",()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{})}catch(e){}});
+ let certo=false;liga("zerar",()=>{if(!certo){certo=true;$("#zerar").textContent="Toque de novo para apagar";return}save=novoSave();gravar();menu()})}
+
+/* ---------- duelo ---------- */
+const vagas=s=>`<div class="fila">${[0,1,2].map(i=>`<div class="vaga" role="button" tabindex="0" data-s="${s}" data-i="${i}"></div>`).join("")}</div>`;
+const barra=(s,nome)=>`<div class="barra" id="h${s}" role="button" tabindex="0"><img src="${s?arte(FASES[D.idx].rosto):arte("lobo-umbral")}" alt=""><b>${nome}<span class="manas"></span></b><span class="armas"></span><small></small><span class="vida"></span></div>`;
+function duelo(idx,campanha){
+ if(save.deck.length<20){tela(`<div class="tela">${cabeca("Baralho incompleto")}<div class="caixa">Seu baralho precisa de pelo menos 20 cartas. Ele tem ${save.deck.length}.</div><button id="ir">Montar baralho</button></div>`);liga("voltar",menu);liga("ir",()=>montar());return}
+ const f=FASES[idx];tela("");novaPartida(save.deck,baralhoInimigo(idx),f.vida);
+ const d=D={idx,campanha,sel:null,ocupado:true,vez:0,msg:"Escolha uma carta.",parado:false};
+ app.innerHTML=`${barra(1,f.nome)}<div class="terreno" id="terreno"></div><div class="arena"><div class="clima" id="clima"></div><div class="mesa">${vagas(1)}<div class="divisa"></div>${vagas(0)}</div></div>
+ <div class="meio" aria-live="polite"><p class="msg"></p><div class="acoes"><button id="passar">Encerrar turno</button><button class="sec" id="pausa">Pausa</button></div></div>${barra(0,"Você")}<div class="mao"></div>`;
+ desenhar();som("campo");faixa("Duelo!").then(()=>{if(D===d){d.ocupado=false;desenhar()}})}
+const acha=id=>typeof id==="number"?document.querySelector(`.vaga[data-uid="${id}"]`):document.getElementById(id);
+const todas=()=>[...vivos(0),...vivos(1)];
+const porUid=id=>todas().find(u=>u.uid===id);
+function desenhar(){if(!D)return;const eu=M.p[0],minha=D.vez===0&&!D.ocupado&&M.fim===null,sel=D.sel;
+ let miras=[],heroiAlvo=false;
+ if(sel?.t==="atk"){const u=porUid(sel.uid);if(u&&pronta(u)){const l=alvosDe(0,u);miras=l.criaturas.map(x=>x.uid);heroiAlvo=l.heroi}else D.sel=null}
+ if(sel?.t==="mira"){const a=pedeAlvo(CARTAS[eu.mao[sel.h]]);miras=vivos(a==="inimigo"?1:0).map(x=>x.uid)}
+ for(let s=0;s<2;s++)M.p[s].campo.forEach((u,i)=>{const el=$(`.vaga[data-s="${s}"][data-i="${i}"]`),id=u?u.uid:"";
+  if(el.dataset.uid!=String(id)){el.dataset.uid=id;el.innerHTML=u?`<div class="base" style="background-image:url('${arte(u.id)}')"></div><div class="holo"><div class="corpo"><img src="${arte(u.id,false)}" alt=""></div><div class="placa"><span class="atk"></span><span class="hp"></span></div><div class="marcas"></div></div>`:""}
+  el.className="vaga";el.setAttribute("aria-label",u?CARTAS[u.id].n:"Espaço vazio");if(!u)return;
+  el.style.setProperty("--el",ELEM[CARTAS[u.id].el].c);
+  el.querySelector(".atk").textContent="⚔"+ataqueDe(u);el.querySelector(".hp").textContent="♥"+Math.max(0,u.v);
+  el.querySelector(".marcas").textContent=u.kw.map(k=>KW[k][0].split(" ")[0]).join(" · ");
+  el.classList.add("cheia");if(u.kw.includes("provocar"))el.classList.add("prov");if(u.escudo)el.classList.add("escudado");if(u.gelo)el.classList.add("gelado");
+  if(s===0&&minha&&pronta(u))el.classList.add("pronta");if(sel?.t==="atk"&&sel.uid===u.uid)el.classList.add("sel");if(miras.includes(u.uid))el.classList.add("alvo")});
+ for(let s=0;s<2;s++){const p=M.p[s],b=$("#h"+s);b.querySelector(".vida").textContent=Math.max(0,p.vida);b.querySelector("small").textContent=`mão ${p.mao.length}\nbaralho ${p.deck.length}`;
+  b.querySelector(".manas").innerHTML=Array.from({length:8},(_,i)=>`<i class="${i<p.mana?"on":i<p.teto?"gasta":""}"></i>`).join("");
+  b.querySelector(".armas").innerHTML=p.arm.map(id=>`<i data-arm="${s?"":id}" title="Armadilha"></i>`).join("");
+  b.classList.toggle("alvo",s===1&&heroiAlvo)}
+ const t=M.terreno;document.body.dataset.campo=t||"";$("#terreno").innerHTML=t?`<b>${CARTAS[t].n}</b> ${CARTAS[t].txt}`:"Sem magia de campo";
+ $(".msg").textContent=sel?.t==="mira"?"Toque no alvo da magia.":sel?.t==="atk"?(heroiAlvo?`Toque no alvo, ou na barra de ${FASES[D.idx].nome.split(",")[0]}.`:"Toque na criatura que quer atacar."):D.msg;
+ $("#passar").disabled=!minha;
+ $(".mao").innerHTML=eu.mao.map((id,h)=>carta(id,{attr:`data-h="${h}"`,cls:custo(id)>eu.mana?"cara":""})).join("")}
+/* anima o que as regras registraram */
+async function reagir(fazer){const d=D,pos={};document.querySelectorAll(".vaga[data-uid]").forEach(e=>{if(e.dataset.uid)pos[e.dataset.uid]=centro(e.querySelector(".corpo"))});
+ M.ev=[];const ok=fazer();const lista=M.ev;M.ev=[];if(D!==d)return ok;desenhar();
+ const onde=a=>pos[a]||(acha(a)&&centro(acha(a).querySelector(".corpo")||acha(a)))||centro($(".arena"));
+ for(const e of lista){if(D!==d)return ok;
+  if(e.t==="dano"){const p=onde(e.alvo);numero(p,"-"+e.n,"#ff6b6b");faiscas(p,"#fff",9);if(typeof e.alvo==="string"){faiscas(p,"#ff3b4e",20);tremer(12)}}
+  else if(e.t==="cura"){const p=onde(e.alvo);numero(p,"+"+e.n,"#8dffb0");faiscas(p,"#8dffb0",16)}
+  else if(e.t==="buff"){anel(onde(e.alvo),"#ffd86b");numero(onde(e.alvo),"▲","#ffd86b")}
+  else if(e.t==="gelo"){anel(onde(e.alvo),"#9fe6ff");faiscas(onde(e.alvo),"#cff4ff",20)}
+  else if(e.t==="escudo"){anel(onde(e.alvo),"#fff");numero(onde(e.alvo),"Escudo","#fff")}
+  else if(e.t==="invoca"){som("invoca");const el=acha(e.alvo),c=ELEM[CARTAS[e.id].el].c;if(el){const p=centro(el);pilar(p,c);anel(p,c);faiscas(p,c,22);anima(el.querySelector(".corpo"),[{transform:"scale(.1,2.6)",opacity:0},{transform:"scale(1.3,.85)",opacity:1,offset:.6},{transform:"none",opacity:1}],650,{fill:"none"});if(CARTAS[e.id].r>=4){faixa(CARTAS[e.id].n,c);tremer(14)}await espera(350)}}
+  else if(e.t==="morre"){som("morre");const p=onde(e.alvo),c=ELEM[CARTAS[e.id].el].c;faiscas(p,c,34);faiscas(p,"#111",14);anel(p,c)}
+  else if(e.t==="magia"){som("magia");const c=CARTAS[e.id],cor=ELEM[c.el].c,m={x:innerWidth/2,y:centro($(".arena")).y};
+    const el=por(carta(e.id),m.x-75,m.y-110,"width:150px");await anima(el,[{transform:`translateY(${e.lado?-220:220}px) rotateY(180deg) scale(.4)`},{transform:"rotateY(0) scale(1.1)",offset:.35},{transform:"scale(1.1)",offset:.8},{transform:"scale(1.8)",opacity:0}],1150);el.remove();
+    faiscas(m,cor,40);anel(m,cor);if(e.alvo)pilar(onde(e.alvo),cor);if(["area","congelar"].includes(c.fx)){for(let i=0;i<18;i++)some(por("",-170,m.y-140+Math.random()*240,`width:160px;height:4px;background:linear-gradient(90deg,transparent,${cor});box-shadow:0 0 8px ${cor}`),[{transform:"none"},{transform:`translateX(${innerWidth+340}px)`}],450+Math.random()*450);tremer()}}
+  else if(e.t==="armadilha"){som("armadilha");const c=CARTAS[e.id],m={x:innerWidth/2,y:centro($(".arena")).y};faixa("Armadilha!","#ff5d8f");
+    const el=por(carta(e.id),m.x-75,m.y-110,"width:150px");await anima(el,[{transform:"rotateY(180deg) scale(.3)"},{transform:"rotateY(0) scale(1.15)",offset:.3},{transform:"scale(1.15)",offset:.82},{transform:"scale(.6)",opacity:0}],1500);el.remove();faiscas(m,ELEM[c.el].c,34);tremer(14)}
+  else if(e.t==="arma"){numero(centro($("#h"+e.lado)),"Armadilha armada","#ff9dbb")}
+  else if(e.t==="campo"){som("campo");const c=CARTAS[e.id];faixa(c.n,ELEM[c.el].c);pilar(centro($(".arena")),ELEM[c.el].c);anel(centro($(".arena")),ELEM[c.el].c);tremer(14);await espera(700)}
+ }
+ await espera(lista.length?350:0);if(D===d)desenhar();return ok}
+async function jogarCarta(h,alvo){const d=D;d.ocupado=true;d.sel=null;desenhar();
+ const s=d.vez,id=M.p[s].mao[h],c=CARTAS[id];
+ if(c.tipo==="criatura"||c.tipo==="campo"){const i=M.p[s].campo.indexOf(null);const dest=c.tipo==="campo"?centro($(".arena")):centro($(`.vaga[data-s="${s}"][data-i="${i}"]`)),orig=centro($("#h"+s));
+  const el=por(carta(id),dest.x-55,dest.y-80,"width:110px");await anima(el,[{transform:`translate(${orig.x-dest.x}px,${orig.y-dest.y}px) rotateY(180deg) scale(.4)`},{transform:"translate(0,-40px) rotateY(0) scale(1.3)",offset:.6},{transform:"rotateX(55deg) scale(.7)",opacity:.2}],850);el.remove();if(D!==d)return}
+ await reagir(()=>jogar(s,h,alvo));if(D===d)d.ocupado=false}
+async function golpe(uid,alvo){const d=D,s=d.vez,u=porUid(uid);if(!u)return;d.ocupado=true;d.sel=null;desenhar();
+ const el=acha(uid),corpo=el.querySelector(".corpo"),de=centro(corpo),para=alvo==="h"?centro($("#h"+(1-s))):centro(acha(alvo).querySelector(".corpo")),cor=ELEM[CARTAS[u.id].el].c;
+ corpo.style.visibility="hidden";const e=por(`<img src="${arte(u.id,false)}" alt="">`,de.x-60,de.y-55,`width:120px;height:110px;filter:drop-shadow(0 0 12px ${cor}) drop-shadow(0 0 26px ${cor})`,"voa"),dx=para.x-de.x,dy=para.y-de.y;
+ await anima(e,[{transform:"none"},{transform:`translate(${-dx*.16}px,${-dy*.16}px) scale(1.6)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1.25)`}],650,{easing:"ease-in"});
+ if(D!==d){e.remove();return}
+ som("golpe");anel(para,"#fff");faiscas(para,cor,24);tremer();
+ some(por("",para.x-55,para.y-4,"width:110px;height:8px;background:#fff;box-shadow:0 0 16px "+cor),[{transform:"rotate(35deg) scaleX(0)"},{transform:"rotate(35deg) scaleX(1.3)",offset:.4},{transform:"rotate(35deg) scaleX(1.6)",opacity:0}],350);
+ const volta=anima(e,[{transform:`translate(${dx}px,${dy}px) scale(1.25)`,opacity:1},{transform:"none",opacity:.4}],340);
+ await reagir(()=>atacar(s,u,alvo));await volta;e.remove();corpo.style.visibility="";if(D===d)d.ocupado=false}
+async function pausado(d){while(D===d&&(d.parado||document.querySelector(".veu")))await espera(200)}
+async function turnoInimigo(){const d=D,vivo=()=>D===d&&M.fim===null;
+ d.sel=null;d.ocupado=true;await reagir(()=>fimTurno(0));if(!vivo())return D===d&&fim(d);
+ d.vez=1;desenhar();await faixa("Turno inimigo","#ff6b6b");if(D!==d)return;
+ await reagir(()=>inicioTurno(1));d.msg=`${FASES[d.idx].nome} está jogando…`;
+ for(let n=0;n<10&&vivo();n++){await pausado(d);if(!vivo())break;const j=iaJogada(1);if(!j)break;d.msg=`Inimigo usou ${CARTAS[M.p[1].mao[j.h]].tipo==="armadilha"?"uma armadilha":CARTAS[M.p[1].mao[j.h]].n}.`;await jogarCarta(j.h,j.alvo);d.ocupado=true}
+ for(let n=0;n<8&&vivo();n++){await pausado(d);if(!vivo())break;const a=iaAtaque(1);if(!a)break;d.msg=`${CARTAS[a.u.id].n} atacou!`;await golpe(a.u.uid,a.alvo);d.ocupado=true}
+ if(D!==d)return;if(!vivo())return fim(d);
+ await reagir(()=>fimTurno(1));if(!vivo())return D===d&&fim(d);
+ await faixa("Sua vez","#9be8ff");if(D!==d)return;d.vez=0;d.msg="Sua vez.";await reagir(()=>inicioTurno(0));if(D!==d)return;d.ocupado=false;desenhar();if(M.fim!==null)fim(d)}
+function pausar(){const d=D;d.parado=true;const v=document.createElement("div");v.className="veu";
+ v.innerHTML=`<div><h2>Pausa</h2><button id="volta">Continuar</button><button class="sec" id="snd">Som: ${save.som?"ligado":"desligado"}</button><button class="sec" id="mus">Música: ${save.musica?"ligada":"desligada"}</button><button class="sec" id="sair">Desistir e sair</button></div>`;
+ document.body.append(v);liga("volta",()=>{d.parado=false;v.remove()});liga("sair",()=>{v.remove();menu()});
+ liga("snd",()=>{save.som=!save.som;gravar();$("#snd").textContent="Som: "+(save.som?"ligado":"desligado")});
+ liga("mus",()=>{save.musica=!save.musica;gravar();$("#mus").textContent="Música: "+(save.musica?"ligada":"desligada")})}
+async function fim(d){if(d.acabou)return;d.acabou=true;d.ocupado=true;await espera(900);if(D!==d)return;
+ const v=M.fim===0,i=d.idx,avanca=v&&d.campanha&&i===save.fase,ouro=v?premio(i):15;
+ v?save.vitorias++:save.derrotas++;save.ouro+=ouro;if(avanca)save.fase++;gravar();som(v?"vitoria":"derrota");
+ const zerou=avanca&&save.fase>=FASES.length;
+ tela(`<div class="tela"><h1>${zerou?"Rank SS":v?"Vitória":"Derrota"}</h1><div class="caixa">${zerou?"O cristal se parte e uma lembrança volta: foi você quem pediu para esquecer. Por quê? Fim do primeiro capítulo.":v?`Você venceu ${FASES[i].nome}.`:`Seu pacto se rompeu. ${FASES[i].nome} venceu desta vez.`}<br><span class="ouro">● +${ouro}</span></div>
+ <button id="ir">${v?(avanca&&!zerou?"Próximo duelo":"Duelar de novo"):"Tentar de novo"}</button><button class="sec" id="lj">Loja</button><button class="sec" id="m">Menu</button></div>`);
+ liga("ir",()=>avanca&&!zerou?previa(save.fase,true):duelo(i,d.campanha));liga("lj",loja);liga("m",menu);
+ if(v)for(let k=0;k<6;k++)setTimeout(()=>faiscas({x:innerWidth*(.15+Math.random()*.7),y:innerHeight*(.1+Math.random()*.4)},["#ffd86b","#a855f7","#ff3d67"][k%3],34),k*230)}
+/* toques */
+let segurou=false,timer=0;
+app.addEventListener("pointerdown",e=>{segurou=false;if(!D)return;const el=e.target.closest(".carta,.vaga.cheia,[data-arm]");if(!el)return;const x=e.clientX,y=e.clientY;
+ const id=el.dataset.id||(el.dataset.uid&&porUid(+el.dataset.uid)?.id)||el.dataset.arm;if(!id)return;
+ clearTimeout(timer);timer=setTimeout(()=>{segurou=true;zoom(id)},450);
+ const para=()=>clearTimeout(timer);addEventListener("pointerup",para,{once:true});addEventListener("pointercancel",para,{once:true});
+ const move=m=>{if(Math.hypot(m.clientX-x,m.clientY-y)>10)para()};app.addEventListener("pointermove",move);addEventListener("pointerup",()=>app.removeEventListener("pointermove",move),{once:true})});
+app.addEventListener("contextmenu",e=>{if(D)e.preventDefault()});
+app.addEventListener("click",async e=>{const d=D;if(!d||M.fim!==null)return;if(segurou){segurou=false;return}
+ const el=e.target.closest(".carta,.vaga,.barra,#passar,#pausa,#terreno");if(!el)return;audio();
+ if(el.id==="pausa")return pausar();
+ if(el.id==="terreno")return M.terreno&&zoom(M.terreno);
+ const livre=d.vez===0&&!d.ocupado,sel=d.sel;
+ if(el.id==="passar")return livre&&turnoInimigo();
+ if(el.classList.contains("carta")&&el.dataset.h!=null){const h=+el.dataset.h,id=M.p[0].mao[h],c=CARTAS[id];som("toque");const porque=livre?podeJogar(0,id):"Espere a sua vez.";
+  return zoom(id,[{t:{criatura:"Invocar",magia:pedeAlvo(c)?"Escolher alvo":"Lançar",armadilha:"Armar",campo:"Ativar campo"}[c.tipo],off:!!porque,f:async()=>{if(D!==d||d.ocupado)return;if(pedeAlvo(c)){d.sel={t:"mira",h};desenhar()}else{await jogarCarta(h);if(D===d){desenhar();if(M.fim!==null)fim(d)}}}}],porque||"")}
+ const u=el.dataset.uid?porUid(+el.dataset.uid):null;
+ if(sel?.t==="mira"&&u&&el.classList.contains("alvo"))await jogarCarta(sel.h,u.uid);
+ else if(!livre){if(u)zoom(u.id);return}
+ else if(sel?.t==="atk"&&el.id==="h1"&&el.classList.contains("alvo"))await golpe(sel.uid,"h");
+ else if(sel?.t==="atk"&&u&&el.classList.contains("alvo"))await golpe(sel.uid,u.uid);
+ else if(u&&el.dataset.s==="0"&&pronta(u)){som("toque");d.sel=sel?.uid===u.uid?null:{t:"atk",uid:u.uid}}
+ else{d.sel=null;if(u)zoom(u.id)}
+ if(D!==d)return;desenhar();if(M.fim!==null)fim(d)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".carta,.vaga,.barra")){e.preventDefault();e.target.click()}});
+aplicaTexturas();inicial();
+</script>
+
+</body></html>

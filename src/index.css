@@ -1,0 +1,1620 @@
+@import "tailwindcss";
+
+:root {
+  --noite: #07050c;
+  --papel: #ece6f4;
+  --suave: #b2a7c8;
+  --ouro: #d4af5a;
+  --sangue: #e11d48;
+  --orvalho: #58e6ff;
+  --titulo: "Cinzel", Georgia, serif;
+  --texto: "Manrope", system-ui, sans-serif;
+  --pedra: none;
+  --metal: none;
+  --couro: none;
+  --poeira: none;
+  --papiro: none;
+  --arena-img: url('/src/assets/images/arena_obsidian_board_1797216502986.jpg');
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--noite) var(--pedra);
+  color: var(--papel);
+  font-family: var(--texto);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(95% 60% at 50% 0%, rgba(84, 31, 134, 0.34), transparent 70%),
+    radial-gradient(125% 95% at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.84));
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2 {
+  font-family: var(--titulo);
+  margin: 0;
+  text-wrap: balance;
+  line-height: 1.06;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fffdf6 15%, #efd184 55%, #8f5d1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #000) drop-shadow(0 0 18px rgba(168, 85, 247, 0.45));
+}
+
+h1 {
+  font-size: clamp(2.15rem, 5.5vw, 3.45rem);
+}
+
+h2 {
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+}
+
+button {
+  font-family: var(--texto);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: #fff;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--ouro);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(225, 29, 72, 0.9), rgba(82, 12, 46, 0.96)), var(--couro);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.48),
+    0 4px 14px rgba(0, 0, 0, 0.65);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button.sec {
+  background: linear-gradient(180deg, rgba(50, 38, 80, 0.88), rgba(16, 10, 30, 0.95)), var(--metal);
+  border-color: #8f784c;
+}
+
+button.pronto-turno {
+  background: linear-gradient(180deg, #eab308, #92400e);
+  border-color: #fef08a;
+  color: #fffdf5;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 22px rgba(250, 204, 21, 0.55);
+}
+
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--orvalho);
+  outline-offset: 2px;
+}
+
+.caixa {
+  background: linear-gradient(180deg, rgba(28, 18, 46, 0.92), rgba(10, 6, 20, 0.96)), var(--couro);
+  border: 1px solid rgba(170, 138, 76, 0.55);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.45),
+    0 10px 28px rgba(0, 0, 0, 0.72);
+}
+
+.ouro {
+  color: #ffd86b;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pacote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(212, 175, 90, 0.72);
+  border-radius: 12px;
+  background: linear-gradient(125deg, rgba(42, 32, 56, 0.9), rgba(12, 8, 22, 0.95)), var(--metal);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+
+.selo {
+  width: 48px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 2px solid var(--ouro);
+  background: conic-gradient(from 20deg, #6d28d9, #111, #a855f7, #111, #6d28d9);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.75);
+}
+
+.p2 .selo {
+  background: conic-gradient(from 20deg, #be123c, #111, #ff3d67, #111, #be123c);
+  box-shadow: 0 0 16px rgba(225, 29, 72, 0.8);
+}
+
+.p3 .selo {
+  background: conic-gradient(from 20deg, #d4af5a, #3b2a08, #fff0b0, #3b2a08, #d4af5a);
+  box-shadow: 0 0 20px rgba(255, 216, 107, 0.85);
+}
+
+/* ---------- Modern AAA TCG Card Frame ---------- */
+.carta {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 5 / 7.6;
+  min-width: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.carta .in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  padding: 4cqw;
+  border-radius: 6cqw;
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--el) 46%, transparent), rgba(9, 5, 16, 0.95) 62%),
+    var(--metal);
+  border: 1.8cqw solid #736880;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1.4cqw #040208,
+    0 0 0 1.2cqw #040208,
+    0 6px 18px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.carta.r2 .in {
+  border-color: #93c5fd;
+}
+
+.carta.r3 .in {
+  border-color: #c084fc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1cqw rgba(0, 0, 0, 0.85),
+    0 0 16px rgba(178, 119, 255, 0.45);
+}
+
+.carta.r4 .in {
+  border-color: #f6d365;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1cqw rgba(0, 0, 0, 0.85),
+    0 0 20px rgba(232, 193, 90, 0.68);
+}
+
+.carta.jogavel .in {
+  outline: 1.4cqw solid rgba(88, 230, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 18px rgba(88, 230, 255, 0.48);
+}
+
+.carta.t-armadilha .in {
+  background: linear-gradient(150deg, rgba(161, 23, 79, 0.65), rgba(18, 4, 12, 0.95) 62%), var(--couro);
+}
+
+.carta.t-campo .in {
+  background: linear-gradient(150deg, rgba(15, 118, 110, 0.65), rgba(4, 18, 17, 0.95) 62%), var(--couro);
+}
+
+.carta.t-magia .in {
+  background: linear-gradient(150deg, rgba(29, 78, 216, 0.65), rgba(5, 10, 24, 0.95) 62%), var(--couro);
+}
+
+.nome {
+  height: 13.5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 13.5cqw;
+  padding-right: 2cqw;
+  font: 900 7cqw / 1.04 var(--titulo);
+  text-align: center;
+  color: #f8f3ff;
+  text-shadow: 0 1px 2px #000;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.36)), var(--metal);
+  border: 0.7cqw solid rgba(255, 255, 255, 0.18);
+  border-radius: 2.4cqw;
+  overflow: hidden;
+}
+
+.art {
+  aspect-ratio: 10 / 8;
+  flex: none;
+  border: 2cqw solid #040208;
+  outline: 0.65cqw solid rgba(255, 255, 255, 0.24);
+  border-radius: 2.2cqw;
+  overflow: hidden;
+  background: #06040a;
+}
+
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.linha {
+  font: 700 5.7cqw / 1.1 var(--texto);
+  color: var(--el);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.txt {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #dfd1b0 var(--papiro);
+  box-shadow: inset 0 0 2.6cqw #6b4a1e;
+  color: #191006;
+  border-radius: 2.4cqw;
+  padding: 2cqw 2.8cqw;
+  font: 600 6.6cqw / 1.14 var(--texto);
+  text-align: center;
+}
+
+.txt b {
+  font-weight: 800;
+  color: #5b0f2a;
+}
+
+.st {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 800 9.6cqw / 1 var(--texto);
+  font-variant-numeric: tabular-nums;
+  min-height: 10.6cqw;
+  padding: 0 1cqw;
+}
+
+.gema {
+  display: inline-block;
+  width: 6.5cqw;
+  height: 6.5cqw;
+  transform: rotate(45deg);
+  border: 0.8cqw solid #0b0712;
+  box-shadow: 0 0 4cqw rgba(255, 255, 255, 0.4);
+  background: #9ca3af;
+}
+
+.gema.r2 {
+  background: radial-gradient(circle at 35% 35%, #dbeafe, #2563eb);
+}
+
+.gema.r3 {
+  background: radial-gradient(circle at 35% 35%, #f3e8ff, #9333ea);
+}
+
+.gema.r4 {
+  background: radial-gradient(circle at 35% 35%, #fef9c3, #d97706);
+}
+
+.atk {
+  color: #ff9898;
+  text-shadow: 0 1px 2px #000;
+}
+
+.hp {
+  color: #7df4cb;
+  text-shadow: 0 1px 2px #000;
+}
+
+.custo {
+  position: absolute;
+  top: -1cqw;
+  left: -1cqw;
+  width: 19cqw;
+  height: 19cqw;
+  border-radius: 30% 70% 60% 40% / 40% 40% 60% 60%;
+  display: grid;
+  place-items: center;
+  font: 800 11.5cqw var(--texto);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+  background: radial-gradient(circle at 35% 30%, #cfeaff, #1d4ed8 58%, #0a1650);
+  border: 1.3cqw solid #040208;
+  outline: 0.9cqw solid var(--ouro);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
+}
+
+.qtd {
+  position: absolute;
+  right: 1.5cqw;
+  top: 13cqw;
+  border: 1px solid var(--ouro);
+  font: 800 8.5cqw var(--texto);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: rgba(8, 5, 14, 0.92);
+  border-radius: 3cqw;
+  padding: 0.4cqw 3.2cqw;
+}
+
+.holo-brilho {
+  position: absolute;
+  inset: 1.5cqw;
+  border-radius: 5cqw;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(125, 249, 255, 0.36) 44%,
+    rgba(255, 122, 217, 0.36) 52%,
+    rgba(255, 226, 122, 0.32) 58%,
+    transparent 68%
+  );
+  background-size: 300% 100%;
+  mix-blend-mode: screen;
+}
+
+.falta {
+  filter: grayscale(1) brightness(0.42);
+}
+
+.nodeck .in {
+  outline: 2.5px solid var(--orvalho);
+  box-shadow: 0 0 16px rgba(88, 230, 255, 0.5);
+}
+
+/* ---------- Duel HUD & 3D Obsidian Arena ---------- */
+.hero-medal {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 9999px;
+  padding: 2.5px;
+  background: linear-gradient(145deg, #f3d77f, #8f6c28 55%, #4a3512);
+  border: 2.5px solid #040208;
+  box-shadow: 0 0 0 1px rgba(212, 175, 90, 0.7), 0 6px 18px rgba(0, 0, 0, 0.78), inset 0 0 8px rgba(0, 0, 0, 0.65);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .hero-medal {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+.hero-medal img.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9999px;
+  display: block;
+  border: 2.5px solid #040208;
+}
+
+.hero-medal.alvo {
+  cursor: pointer;
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 3px #ffd86b,
+    0 0 26px var(--sangue),
+    0 8px 22px rgba(0, 0, 0, 0.85);
+}
+
+.hero-hp-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  border: 1.5px solid #ffd86b;
+  background: linear-gradient(180deg, #e11d48, #881337);
+  color: #fff;
+  font: 900 13px / 21px var(--titulo);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.manas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 76px;
+}
+
+.manas i {
+  width: 7px;
+  height: 9px;
+  transform: rotate(45deg) scale(0.86);
+  background: #281f3d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.manas i.gasta {
+  background: #35477d;
+}
+
+.manas i.on {
+  background: #70ccff;
+  box-shadow: 0 0 8px #3b9dff;
+}
+
+.manas i.preview {
+  background: #ffd86b;
+  box-shadow: 0 0 10px #ffd86b;
+  transform: rotate(45deg) scale(1.08);
+}
+
+.armas {
+  display: flex;
+  gap: 4px;
+}
+
+.armas i {
+  width: 22px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1px solid var(--ouro);
+  background: url('/src/assets/images/card_back_obsidian_1797217660573.jpg') center / cover no-repeat;
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.65);
+  cursor: pointer;
+}
+
+.arena {
+  position: relative;
+  flex: 1;
+  min-height: 266px;
+  perspective: 840px;
+  perspective-origin: 50% 18%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arena.drop-zone-active .mesa {
+  box-shadow:
+    0 0 0 2.5px var(--orvalho),
+    0 18px 48px rgba(0, 0, 0, 0.88),
+    0 0 58px rgba(88, 230, 255, 0.45),
+    inset 0 0 42px rgba(88, 230, 255, 0.25);
+}
+
+.clima {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.72;
+  background: var(--poeira);
+}
+
+.mesa {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  transform-style: preserve-3d;
+  transform: rotateX(38deg);
+  border-radius: 16px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 5px solid #483e54;
+  background:
+    radial-gradient(circle at 50% 50%, var(--brilho, rgba(124, 31, 168, 0.35)), transparent 64%),
+    linear-gradient(var(--chao1, rgba(22, 10, 32, 0.55)), rgba(10, 6, 18, 0.72) 50%, var(--chao2, rgba(16, 10, 38, 0.55))),
+    var(--arena-img) center / cover no-repeat,
+    var(--pedra);
+  box-shadow:
+    0 0 0 2px var(--ouro),
+    0 18px 48px rgba(0, 0, 0, 0.85),
+    0 0 46px var(--brilho, rgba(168, 85, 247, 0.35)),
+    inset 0 0 42px rgba(0, 0, 0, 0.85);
+  transition: box-shadow 180ms ease;
+}
+
+.mesa::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220px;
+  height: 220px;
+  margin: -110px;
+  border-radius: 50%;
+  border: 2px double rgba(216, 180, 254, 0.42);
+  outline: 2px dashed var(--brilho, rgba(225, 29, 72, 0.45));
+  outline-offset: 8px;
+  pointer-events: none;
+}
+
+.divisa {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.divisa::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 90, 0.78), transparent);
+  border-radius: 50%;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.campo-slot {
+  position: relative;
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  transform: translateZ(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed rgba(212, 175, 90, 0.58);
+  background: radial-gradient(circle, rgba(28, 17, 46, 0.94), rgba(8, 5, 16, 0.96));
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.9),
+    0 2px 12px rgba(0, 0, 0, 0.75);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .campo-slot {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.campo-slot.ativo {
+  border-style: solid;
+  border-width: 2.5px;
+  border-color: #040208;
+  box-shadow:
+    0 0 0 2px var(--el, var(--ouro)),
+    0 0 24px var(--el, rgba(212, 175, 90, 0.85)),
+    0 0 42px var(--el, rgba(212, 175, 90, 0.45)),
+    0 4px 16px rgba(0, 0, 0, 0.85);
+}
+
+.campo-slot.ativo::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: #fff;
+  border-right-color: var(--el, var(--ouro));
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.campo-slot.drop-ready {
+  border-style: solid;
+  border-color: rgba(88, 230, 255, 0.95);
+  box-shadow:
+    0 0 18px rgba(88, 230, 255, 0.7),
+    inset 0 0 12px rgba(88, 230, 255, 0.35);
+}
+
+.campo-slot.drop-hover {
+  border-style: solid;
+  border-color: #ffd86b;
+  transform: translateZ(10px) scale(1.14);
+  box-shadow:
+    0 0 26px rgba(255, 216, 107, 0.95),
+    inset 0 0 14px rgba(255, 216, 107, 0.45);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  transform-style: preserve-3d;
+}
+
+.vaga {
+  position: relative;
+  height: 102px;
+  min-width: 0;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 4, 12, 0.58);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.88);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.vaga.drop-ready {
+  border-color: rgba(88, 230, 255, 0.85);
+  background: rgba(16, 48, 64, 0.45);
+  box-shadow: 0 0 16px rgba(88, 230, 255, 0.4), inset 0 0 16px rgba(88, 230, 255, 0.25);
+}
+
+.vaga.drop-hover {
+  border-color: #ffd86b;
+  background: rgba(94, 68, 12, 0.52);
+  box-shadow: 0 0 26px rgba(255, 216, 107, 0.85), inset 0 0 20px rgba(255, 216, 107, 0.45);
+}
+
+.vaga.cheia {
+  border-color: var(--el);
+  background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--el) 34%, transparent), rgba(8, 5, 16, 0.92));
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--el) 75%, transparent),
+    inset 0 0 16px rgba(0, 0, 0, 0.78);
+}
+
+.base {
+  position: absolute;
+  inset: 3px;
+  border-radius: 7px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.42;
+  filter: saturate(0.88) contrast(1.08);
+  mask-image: radial-gradient(ellipse at 50% 52%, #000 52%, rgba(0, 0, 0, 0.28) 100%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 52%, #000 52%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+/* Elemental summoning pedestal ring on the card surface */
+.pedestal-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  width: 78%;
+  height: 36%;
+  transform: translateX(-50%) translateZ(2px);
+  border-radius: 50%;
+  border: 1.5px solid var(--el);
+  box-shadow:
+    0 0 12px var(--el),
+    inset 0 0 10px var(--el);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.vaga.kw-ritual .pedestal-ring {
+  border-style: dashed;
+  border-width: 2px;
+  opacity: 0.9;
+}
+
+.sombra-chao {
+  position: absolute;
+  left: 50%;
+  bottom: 28%;
+  width: 62%;
+  height: 18%;
+  transform: translateX(-50%) translateZ(3px);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 78%);
+  pointer-events: none;
+}
+
+.vaga.kw-voar .sombra-chao {
+  width: 50%;
+  opacity: 0.55;
+  filter: blur(2px);
+}
+
+.holo {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: 24%;
+  height: 126px;
+  transform-origin: 50% 100%;
+  transform: translateZ(14px) rotateX(-38deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .holo {
+    left: -10px;
+    right: -10px;
+    height: 138px;
+  }
+}
+
+.corpo {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.corpo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 1.4px #040208)
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.82))
+    drop-shadow(0 0 10px var(--el));
+}
+
+.corpo img.model-cutout {
+  transform-origin: 50% 96%;
+  filter:
+    drop-shadow(0 0 1.6px #040208)
+    drop-shadow(0 0 3px #040208)
+    drop-shadow(0 5px 10px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 12px var(--el));
+}
+
+.corpo img.model-pending {
+  width: 82%;
+  height: 82%;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2.5px solid #040208;
+  box-shadow: 0 0 0 1.5px var(--el), 0 6px 14px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- Live Skill Visual Effects Layer ---------- */
+.skill-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.skill-fx > span {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Provocar: Golden bastion shield frame backing the standee */
+.fx-provocar {
+  inset: 4px 10% 24%;
+  border-radius: 14px 14px 44% 44%;
+  border: 2.5px solid rgba(255, 216, 107, 0.9);
+  background: linear-gradient(180deg, rgba(255, 216, 107, 0.16), transparent 60%);
+  box-shadow:
+    0 0 14px rgba(255, 216, 107, 0.55),
+    inset 0 0 10px rgba(255, 216, 107, 0.25);
+  z-index: -1;
+}
+
+/* Voar: Sweeping air-current wind arcs under hovering creature */
+.fx-voar {
+  left: 4%;
+  right: 4%;
+  bottom: 22%;
+  height: 18px;
+  border-radius: 50%;
+  border-bottom: 2.5px solid rgba(186, 230, 253, 0.9);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.65);
+  opacity: 0.88;
+}
+
+/* Ímpeto: Diagonal lightning-cyan speed lines streaking past */
+.fx-impeto {
+  inset: 10% -6% 24%;
+  background:
+    linear-gradient(128deg, transparent 22%, rgba(253, 224, 71, 0.72) 24%, transparent 27%),
+    linear-gradient(128deg, transparent 62%, rgba(56, 189, 248, 0.78) 64%, transparent 67%);
+  opacity: 0.82;
+}
+
+/* Escudo: Translucent hexagonal divine barrier dome over the model */
+.fx-escudo {
+  left: 4%;
+  right: 4%;
+  top: 2px;
+  bottom: 22%;
+  border-radius: 50% 50% 38% 38%;
+  border: 2px solid rgba(186, 230, 253, 0.92);
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.34), transparent 36%),
+    radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.08) 52%, rgba(56, 189, 248, 0.42) 100%);
+  box-shadow:
+    0 0 16px rgba(96, 165, 250, 0.65),
+    inset 0 0 14px rgba(186, 230, 253, 0.45);
+}
+
+/* Veneno: Rising toxic lime spores around the creature */
+.fx-veneno {
+  inset: 22% 8% 22%;
+}
+
+.fx-veneno i {
+  position: absolute;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ecfccb, #84cc16);
+  border: 1px solid #040208;
+  box-shadow: 0 0 8px #84cc16;
+}
+
+.fx-veneno i:nth-child(1) {
+  left: 10%;
+}
+.fx-veneno i:nth-child(2) {
+  right: 12%;
+  width: 6px;
+  height: 6px;
+}
+.fx-veneno i:nth-child(3) {
+  left: 46%;
+  width: 5px;
+  height: 5px;
+}
+
+/* Roubo de vida: Crimson vitality siphon ring */
+.fx-roubo {
+  left: 8%;
+  right: 8%;
+  bottom: 20%;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #fb7185;
+  box-shadow:
+    0 0 12px #e11d48,
+    inset 0 0 8px rgba(251, 113, 133, 0.55);
+  opacity: 0.85;
+}
+
+/* Fúria: Blazing ember crown / fiery aura behind creature (intense when wounded) */
+.fx-furia {
+  inset: 6% 6% 24%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 62%, rgba(239, 68, 68, 0.28), rgba(249, 115, 22, 0.14) 48%, transparent 72%);
+  opacity: 0.65;
+  z-index: -1;
+}
+
+.fx-furia.ativo {
+  opacity: 1;
+  background: radial-gradient(ellipse at 50% 58%, rgba(253, 224, 71, 0.42), rgba(239, 68, 68, 0.58) 44%, transparent 76%);
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.72);
+}
+
+/* Atropelar: Heavy amber shockwave ring on the pedestal edge */
+.fx-atropelar {
+  left: 2%;
+  right: 2%;
+  bottom: 20%;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dashed rgba(249, 115, 22, 0.92);
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
+}
+
+/* Ataque duplo: Twin white-gold glint slashes */
+.fx-duplo {
+  inset: 14% 8% 28%;
+  background:
+    linear-gradient(45deg, transparent 46%, rgba(255, 255, 255, 0.72) 49%, transparent 52%),
+    linear-gradient(-45deg, transparent 46%, rgba(255, 216, 107, 0.72) 49%, transparent 52%);
+  opacity: 0.7;
+}
+
+/* Regenerar: Rising emerald healing sparkles */
+.fx-regen {
+  inset: 18% 6% 24%;
+}
+
+.fx-regen i {
+  position: absolute;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: #6ee7b7;
+  border: 1px solid #040208;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.fx-regen i:nth-child(1) {
+  left: 14%;
+}
+.fx-regen i:nth-child(2) {
+  right: 16%;
+  width: 5px;
+  height: 5px;
+}
+.fx-regen i:nth-child(3) {
+  left: 52%;
+  width: 5px;
+  height: 5px;
+}
+
+/* Congelado: Crystalline ice cage glaze over the model */
+.fx-gelo {
+  left: 6%;
+  right: 6%;
+  top: 6px;
+  bottom: 22%;
+  border-radius: 10px 10px 18px 18px;
+  border: 2px solid rgba(186, 230, 253, 0.92);
+  background:
+    linear-gradient(135deg, rgba(224, 242, 254, 0.42), transparent 36%, rgba(56, 189, 248, 0.32) 72%, rgba(224, 242, 254, 0.46));
+  box-shadow:
+    inset 0 0 14px rgba(186, 230, 253, 0.55),
+    0 0 16px rgba(56, 189, 248, 0.75);
+}
+
+/* Sculpted stat plate with live buff/damage color states */
+.placa {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 1px 8px;
+  margin-top: -2px;
+  border-radius: 6px;
+  border: 2px solid #040208;
+  outline: 1.5px solid var(--ouro);
+  background: linear-gradient(180deg, rgba(24, 16, 40, 0.97), rgba(8, 5, 16, 0.98));
+  font: 800 14px / 1.25 var(--texto);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.9);
+}
+
+.placa-sep {
+  width: 1px;
+  height: 11px;
+  background: rgba(212, 175, 90, 0.45);
+}
+
+.placa .atk.buff {
+  color: #fde047;
+  text-shadow: 0 0 8px rgba(253, 224, 71, 0.75);
+}
+
+.placa .atk.nerf {
+  color: #cbd5e1;
+}
+
+.placa .hp.buff {
+  color: #67e8f9;
+  text-shadow: 0 0 8px rgba(103, 232, 249, 0.75);
+}
+
+.placa .hp.ferido {
+  color: #ff6b81;
+  text-shadow: 0 0 8px rgba(255, 107, 129, 0.65);
+}
+
+/* Framed miniature abilityArt icon badges under each creature */
+.marcas-icons {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 2px;
+  pointer-events: auto;
+}
+
+.kw-chip {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  border: 1.5px solid #040208;
+  outline: 1px solid rgba(255, 255, 255, 0.25);
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+}
+
+.kw-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.kw-chip-provocar {
+  outline-color: #fbbf24;
+}
+.kw-chip-voar {
+  outline-color: #38bdf8;
+}
+.kw-chip-escudo {
+  outline-color: #60a5fa;
+}
+.kw-chip-veneno {
+  outline-color: #84cc16;
+}
+.kw-chip-roubo {
+  outline-color: #fb7185;
+}
+.kw-chip-furia {
+  outline-color: #ef4444;
+}
+.kw-chip-impeto {
+  outline-color: #fde047;
+}
+.kw-chip-atropelar {
+  outline-color: #f97316;
+}
+.kw-chip-duplo {
+  outline-color: #e2e8f0;
+}
+.kw-chip-regen {
+  outline-color: #34d399;
+}
+.kw-chip-gelo {
+  background: #0ea5e9;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  outline-color: #e0f2fe;
+}
+
+.vaga.prov {
+  border-width: 3.5px;
+  border-style: double;
+  border-color: #ffd86b;
+  box-shadow:
+    0 0 20px rgba(255, 216, 107, 0.58),
+    inset 0 0 14px rgba(255, 216, 107, 0.22);
+}
+
+.vaga.gelado .corpo img {
+  filter: grayscale(0.55) hue-rotate(155deg) saturate(1.85) brightness(1.18) drop-shadow(0 0 10px #38bdf8);
+}
+
+.vaga.pronta {
+  box-shadow: 0 0 22px 4px var(--orvalho);
+  border-color: var(--orvalho);
+}
+
+.vaga.sel {
+  box-shadow: 0 0 28px 8px #ffd86b;
+  border-color: #ffd86b;
+}
+
+.vaga.alvo {
+  box-shadow: 0 0 28px 8px var(--sangue);
+  border-color: var(--sangue);
+}
+
+.mao {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 6px 4px 4px;
+  flex: 1;
+  min-width: 0;
+  min-height: 162px;
+  align-items: center;
+}
+
+.mao .carta {
+  flex: 0 0 100px;
+  height: 152px;
+  touch-action: pan-x;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .mao {
+    gap: 9px;
+    min-height: 184px;
+  }
+
+  .mao .carta {
+    flex: 0 0 112px;
+    height: 170px;
+  }
+}
+
+.mao .carta:hover {
+  transform: translateY(-6px);
+}
+
+.mao .carta.cara {
+  filter: brightness(0.55) saturate(0.6);
+}
+
+.mao .carta.arrastando {
+  opacity: 0.25;
+  transform: scale(0.92);
+  touch-action: none;
+}
+
+/* Field spell atmosphere themes */
+body[data-campo="lua-de-sangue"] {
+  --brilho: rgba(255, 45, 74, 0.62);
+  --chao1: rgba(90, 7, 18, 0.62);
+  --chao2: rgba(58, 5, 16, 0.68);
+}
+
+body[data-campo="floresta-sussurrante"] {
+  --brilho: rgba(74, 222, 128, 0.55);
+  --chao1: rgba(12, 58, 28, 0.62);
+  --chao2: rgba(8, 42, 20, 0.68);
+}
+
+body[data-campo="vulcao-cinzento"] {
+  --brilho: rgba(255, 106, 31, 0.62);
+  --chao1: rgba(74, 29, 6, 0.62);
+  --chao2: rgba(42, 12, 4, 0.72);
+}
+
+body[data-campo="santuario-lunar"] {
+  --brilho: rgba(188, 216, 255, 0.58);
+  --chao1: rgba(28, 48, 80, 0.62);
+  --chao2: rgba(20, 36, 64, 0.68);
+}
+
+body[data-campo="cripta-esquecida"] {
+  --brilho: rgba(127, 224, 192, 0.48);
+  --chao1: rgba(16, 36, 31, 0.62);
+  --chao2: rgba(10, 20, 18, 0.72);
+}
+
+body[data-campo="tempestade-arcana"] {
+  --brilho: rgba(63, 200, 255, 0.62);
+  --chao1: rgba(8, 50, 74, 0.62);
+  --chao2: rgba(12, 26, 68, 0.68);
+}
+
+body[data-campo="abismo-sombrio"] {
+  --brilho: rgba(139, 61, 255, 0.62);
+  --chao1: rgba(26, 5, 56, 0.72);
+  --chao2: rgba(0, 0, 0, 0.78);
+}
+
+body[data-campo="forja-infernal"] {
+  --brilho: rgba(255, 163, 31, 0.62);
+  --chao1: rgba(90, 42, 6, 0.62);
+  --chao2: rgba(42, 14, 2, 0.72);
+}
+
+body[data-campo]:not([data-campo=""]) .clima {
+  opacity: 1;
+  background:
+    radial-gradient(circle, var(--brilho) 0 2px, transparent 3px) 0 0 / 47px 61px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.45) 0 1px, transparent 2px) 19px 23px / 71px 53px;
+}
+
+/* VFX overlay */
+.fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.fx > * {
+  position: absolute;
+}
+
+.fx .voa img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.num {
+  font: 900 36px var(--titulo);
+  text-shadow: 0 2px 0 #000, 0 0 14px #000;
+  white-space: nowrap;
+}
+
+.faixa {
+  left: 0;
+  right: 0;
+  top: 40%;
+  text-align: center;
+  font: 900 34px var(--titulo);
+  padding: 12px;
+  background: linear-gradient(90deg, transparent, rgba(7, 4, 15, 0.92) 20% 80%, transparent);
+  text-shadow: 0 0 18px currentColor;
+}
+
+/* 3D card flip for booster reveal */
+.flip-wrap {
+  perspective: 1000px;
+}
+
+.flip-inner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7.6;
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-front {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mesa::before {
+    animation: roda 26s linear infinite;
+  }
+
+  @keyframes roda {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .campo-slot.ativo::after {
+    animation: roda 5s linear infinite;
+  }
+
+  .pedestal-ring {
+    animation: pulso-pedestal 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulso-pedestal {
+    0%,
+    100% {
+      opacity: 0.56;
+      transform: translateX(-50%) translateZ(2px) scale(0.96);
+    }
+    50% {
+      opacity: 0.96;
+      transform: translateX(-50%) translateZ(2px) scale(1.04);
+    }
+  }
+
+  .corpo img {
+    animation: flutua 2.6s ease-in-out infinite;
+  }
+
+  .vaga.kw-voar .corpo img {
+    animation: flutua-voar 2.2s ease-in-out infinite;
+  }
+
+  .vaga.kw-provocar .corpo img {
+    animation: firma-prov 3s ease-in-out infinite;
+  }
+
+  .vaga.kw-furia-on .corpo img {
+    animation: pulsa-furia 0.9s ease-in-out infinite;
+  }
+
+  .vaga.gelado .corpo img {
+    animation: none;
+  }
+
+  @keyframes flutua {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-5px) scale(1.02);
+    }
+  }
+
+  @keyframes flutua-voar {
+    0%,
+    100% {
+      transform: translateY(-6px) rotate(-1.4deg);
+    }
+    50% {
+      transform: translateY(-14px) rotate(1.4deg);
+    }
+  }
+
+  @keyframes firma-prov {
+    0%,
+    100% {
+      transform: translateY(0) scale(1.02);
+    }
+    50% {
+      transform: translateY(-2px) scale(1.04);
+    }
+  }
+
+  @keyframes pulsa-furia {
+    0%,
+    100% {
+      transform: translateY(0) scale(1.03);
+    }
+    50% {
+      transform: translateY(-3px) scale(1.08);
+    }
+  }
+
+  .fx-escudo {
+    animation: aura-pulso 2.1s ease-in-out infinite;
+  }
+
+  .fx-provocar {
+    animation: aura-pulso 2.6s ease-in-out infinite;
+  }
+
+  .fx-furia.ativo {
+    animation: aura-furia 0.85s ease-in-out infinite;
+  }
+
+  .fx-roubo {
+    animation: anel-roubo 2s ease-in-out infinite;
+  }
+
+  .fx-voar {
+    animation: vento-voar 1.8s ease-in-out infinite;
+  }
+
+  .fx-impeto {
+    animation: risco-impeto 1.4s ease-in-out infinite;
+  }
+
+  .fx-duplo {
+    animation: flash-duplo 2.2s ease-in-out infinite;
+  }
+
+  .fx-atropelar {
+    animation: choque-chao 1.9s ease-in-out infinite;
+  }
+
+  .fx-veneno i {
+    animation: bolha-sobe 1.9s ease-in infinite;
+  }
+
+  .fx-veneno i:nth-child(2) {
+    animation-delay: 0.65s;
+  }
+
+  .fx-veneno i:nth-child(3) {
+    animation-delay: 1.25s;
+  }
+
+  .fx-regen i {
+    animation: brilha-sobe 2.2s ease-in-out infinite;
+  }
+
+  .fx-regen i:nth-child(2) {
+    animation-delay: 0.75s;
+  }
+
+  .fx-regen i:nth-child(3) {
+    animation-delay: 1.45s;
+  }
+
+  @keyframes aura-pulso {
+    0%,
+    100% {
+      opacity: 0.72;
+      transform: scale(0.98);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+  }
+
+  @keyframes aura-furia {
+    0%,
+    100% {
+      opacity: 0.82;
+      transform: scale(0.98);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes anel-roubo {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes vento-voar {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: translateY(0) scaleX(0.92);
+    }
+    50% {
+      opacity: 0.95;
+      transform: translateY(-4px) scaleX(1.08);
+    }
+  }
+
+  @keyframes risco-impeto {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: translateX(-4px);
+    }
+    50% {
+      opacity: 0.95;
+      transform: translateX(4px);
+    }
+  }
+
+  @keyframes flash-duplo {
+    0%,
+    60%,
+    100% {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+    76% {
+      opacity: 0.92;
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes choque-chao {
+    0%,
+    100% {
+      opacity: 0.52;
+      transform: scale(0.95);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes bolha-sobe {
+    0% {
+      opacity: 0;
+      transform: translateY(0) scale(0.5);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-46px) scale(1.1);
+    }
+  }
+
+  @keyframes brilha-sobe {
+    0% {
+      opacity: 0;
+      transform: translateY(0) rotate(45deg) scale(0.5);
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-50px) rotate(135deg) scale(1);
+    }
+  }
+
+  .holo-brilho {
+    animation: brilha 4s linear infinite;
+  }
+
+  @keyframes brilha {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+
+  body[data-campo]:not([data-campo=""]) .clima {
+    animation: sobe 9s linear infinite;
+  }
+
+  @keyframes sobe {
+    to {
+      background-position: 0 -366px, 19px -295px;
+    }
+  }
+
+  .vira {
+    animation: vira 0.6s both;
+  }
+
+  @keyframes vira {
+    from {
+      transform: rotateY(90deg) scale(0.6);
+      opacity: 0;
+    }
+  }
+}

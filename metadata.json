@@ -1,0 +1,6 @@
+{
+  "name": "Pacto Sombrio",
+  "description": "Jogo de cartas colecionáveis e duelo de fantasia sombria com 100 cartas, campanha contra 8 chefes, montagem de baralho e arena 3D.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
